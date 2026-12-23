@@ -169,6 +169,50 @@
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     #toast.error { background: rgba(196,30,58,.94); }
     #toast.ok { background: rgba(52,199,89,.94); }
+    #toast.progress::before {
+      content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -2px;
+      border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite;
+    }
+
+    /* ---------- 部署进度面板 ---------- */
+    .deploy-panel {
+      position: fixed; top: 72px; right: 24px; z-index: 150; width: 380px; max-width: calc(100vw - 32px);
+      background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.18); padding: 16px 18px 14px;
+      animation: dpIn .35s cubic-bezier(.2,.8,.2,1);
+    }
+    @keyframes dpIn { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+    .dp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .dp-head .dp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); animation: pulse 1.2s infinite; flex: none; }
+    .dp-head.ok .dp-dot { background: var(--green); animation: none; }
+    .dp-head.fail .dp-dot { background: var(--red); animation: none; }
+    .dp-head b { font-size: 15px; white-space: nowrap; }
+    .dp-head .dp-sub { flex: 1; font-size: 12px; color: var(--gray); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dp-close { border: 0; background: none; color: var(--gray); cursor: pointer; font-size: 14px; padding: 2px 4px; }
+    .dp-close:hover { color: var(--ink); }
+    .dp-bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-bottom: 12px; }
+    .dp-bar i { display: block; height: 100%; width: 0; background: var(--blue); border-radius: 2px; transition: width .6s ease, background .3s; }
+    .dp-bar i.indeterminate { width: 40% !important; animation: dpSlide 1.2s ease-in-out infinite; }
+    @keyframes dpSlide { from { margin-left: -40%; } to { margin-left: 100%; } }
+    .dp-bar i.ok { background: var(--green); }
+    .dp-bar i.fail { background: var(--red); }
+    .dp-steps { list-style: none; max-height: 46vh; overflow-y: auto; }
+    .dp-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 3px 0; font-size: 13px; color: var(--gray-light); }
+    .dp-steps li i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; flex: none; margin-top: 1px; position: relative; }
+    .dp-steps li.ok { color: var(--ink); }
+    .dp-steps li.ok i { background: var(--green); border-color: var(--green); }
+    .dp-steps li.ok i::after { content: '✓'; position: absolute; left: 3px; top: -2px; color: #fff; font-size: 11px; }
+    .dp-steps li.run { color: var(--ink); }
+    .dp-steps li.run i { border-color: var(--blue); border-top-color: transparent; animation: spin .8s linear infinite; }
+    .dp-steps li.fail { color: var(--red); }
+    .dp-steps li.fail i { background: var(--red); border-color: var(--red); }
+    .dp-steps li.fail i::after { content: '✕'; position: absolute; left: 4px; top: 0; color: #fff; font-size: 10px; }
+    .dp-steps li b { display: block; font-weight: 600; font-size: 13px; line-height: 1.4; }
+    .dp-steps li span { display: block; font-size: 12px; color: var(--gray-light); line-height: 1.4; }
+    .dp-steps li span.cmd { font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .dp-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--gray); }
+    .dp-foot a { color: var(--blue); text-decoration: none; }
+    .dp-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .dp-actions .btn { flex: 1; }
 
     @media (max-width: 1080px) {
       .editor-grid { grid-template-columns: 1fr; }
@@ -347,6 +391,24 @@
     </div>
   </div>
 
+  <div id="deployPanel" class="deploy-panel" hidden>
+    <div class="dp-head" id="dpHead">
+      <span class="dp-dot"></span><b>网站部署</b><span class="dp-sub" id="dpSub"></span>
+      <button class="dp-close" id="dpClose" aria-label="收起">✕</button>
+    </div>
+    <div class="dp-bar"><i id="dpBarFill"></i></div>
+    <ol class="dp-steps" id="dpSteps"></ol>
+    <div class="dp-foot">
+      <span id="dpTime"></span>
+      <a id="dpLink" href="https://github.com/Realmakers/personal-website/actions" target="_blank" rel="noopener">详细进度见 GitHub Actions ↗</a>
+    </div>
+    <div class="dp-actions" id="dpActions" hidden>
+      <button class="btn sm" id="dpRerun">重新部署</button>
+      <a class="btn ghost sm" id="dpSite" href="./" target="_blank" rel="noopener">查看网站 ↗</a>
+      <a class="btn ghost sm" id="dpLog" href="https://github.com/Realmakers/personal-website/actions" target="_blank" rel="noopener">查看构建详情 ↗</a>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script src="shared.js"></script>
@@ -373,7 +435,8 @@
       el.className = type || '';
       requestAnimationFrame(function () { el.classList.add('show'); });
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { el.classList.remove('show'); }, type === 'error' ? 5000 : 2800);
+      /* progress 类型带转圈动画且不会自动消失，直到被成功 / 失败提示替换 */
+      if (type !== 'progress') toastTimer = setTimeout(function () { el.classList.remove('show'); }, type === 'error' ? 5000 : 2800);
     }
     function show(view) {
       ['view-login', 'view-list', 'view-editor'].forEach(function (id) {
@@ -492,8 +555,12 @@
       deleteFile: function (path, sha, message) {
         return this.request('DELETE', this.contentsPath(path), { message: message, sha: sha, branch: CFG.branch });
       },
-      latestRun: function () {
-        return this.request('GET', this.repo + '/actions/runs?branch=' + encodeURIComponent(CFG.branch) + '&per_page=1');
+      latestRun: function (count) {
+        return this.request('GET', this.repo + '/actions/runs?branch=' + encodeURIComponent(CFG.branch) + '&per_page=' + (count || 1));
+      },
+      /* 某次运行的步骤明细，用于展示"现在正在执行哪一步" */
+      jobs: function (runId) {
+        return this.request('GET', this.repo + '/actions/runs/' + runId + '/jobs');
       }
     };
 
@@ -690,7 +757,7 @@
     function removePost(post) {
       if (!confirm('确定删除「' + post.meta.title + '」？文件会从仓库中移除，并触发网站重新构建。')) return;
       setBusy(true);
-      GH.deleteFile(CFG.postsDir + '/' + post.name, post.sha, '🗑 删除文章：' + post.meta.title).then(function () {
+      GH.deleteFile(CFG.postsDir + '/' + post.name, post.sha, '🗑 删除文章：' + post.meta.title).then(function (res) {
         toast('已删除');
         state.posts = state.posts.filter(function (p) { return p !== post; });
         if (state.current === post) {
@@ -699,7 +766,7 @@
           show('view-list');
         }
         renderList();
-        scheduleDeployPoll();
+        startDeployTracking(res && res.commit ? res.commit.sha : null, '删除文章：' + post.meta.title);
       }).catch(function (err) {
         toast('删除失败：' + friendlyError(err), 'error');
       }).then(function () { setBusy(false); });
@@ -814,7 +881,8 @@
       if (!state.current) return Promise.resolve(null);
       var list = Array.prototype.slice.call(files || []);
       if (!list.length) return Promise.resolve(null);
-      toast('正在上传 ' + list.length + ' 张图片…');
+      var total = list.length, done = 0;
+      toast('正在上传图片 0/' + total + '…', 'progress');
       setBusy(true);
       return Promise.all(list.map(function (file) {
         var ext = ((file.name || '').match(/\.(\w+)$/) || [])[1] || 'png';
@@ -825,6 +893,8 @@
           return GH.request('PUT', GH.contentsPath(path), { message: '🖼 上传图片：' + name, content: b64, branch: CFG.branch });
         }).then(function (res) {
           if (res && res.commit) state.lastCommitSha = res.commit.sha;
+          done++;
+          toast('正在上传图片 ' + done + '/' + total + '…', 'progress');
           return { url: URL.createObjectURL(file), path: 'images/' + name, alt: (file.name || 'image').replace(/\.[^.]+$/, '') };
         });
       })).then(function (items) {
@@ -835,8 +905,7 @@
         });
         state.vditor.insertValue(md);
         checkDirty();
-        scheduleDeployPoll();
-        toast('图片已上传，随文章一起发布后生效', 'ok');
+        toast('图片已上传 ✓ 随文章一起发布后生效', 'ok');
         return null;
       }).catch(function (err) {
         toast('图片上传失败：' + friendlyError(err), 'error');
@@ -891,8 +960,8 @@
         $('#opsPanel').hidden = false;
         markClean();
         updateEditorHeader();
-        toast(publish ? '已发布，网站将在 1–2 分钟后更新' : '草稿已保存', 'ok');
-        scheduleDeployPoll();
+        toast(publish ? '已提交，正在部署到网站…' : '草稿已保存', 'ok');
+        startDeployTracking(res.commit && res.commit.sha, action + '：' + c.meta.title);
         refreshPosts();
       }).catch(function (err) {
         toast('保存失败：' + friendlyError(err), 'error');
@@ -1001,14 +1070,180 @@
       $('#modal-preview').hidden = false;
     }
 
-    /* ================= 部署状态与重跑 ================= */
-    var deployTimer = null, deployStart = 0, deployKind = '';
+    /* ================= 部署进度与重跑 ================= */
+    var deployKind = '';
+    var ACTIONS_URL = 'https://github.com/' + CFG.owner + '/' + CFG.repo + '/actions';
+    var BASE_TITLE = document.title;
+    /* GitHub Actions 的步骤 → 中文说明；cmd 是实际执行的命令或动作 */
+    var DEPLOY_STEPS = [
+      { match: /Set up job/i, label: '准备构建环境', cmd: 'Set up job' },
+      { match: /checkout/i, label: '拉取仓库代码', cmd: 'actions/checkout@v4' },
+      { match: /setup-uv/i, label: '安装构建工具', cmd: 'astral-sh/setup-uv@v5' },
+      { match: /build\.py build/i, label: '生成静态页面', cmd: 'uv run build.py build' },
+      { match: /configure-pages/i, label: '配置 GitHub Pages', cmd: 'actions/configure-pages@v5' },
+      { match: /upload-pages-artifact/i, label: '上传构建产物', cmd: 'actions/upload-pages-artifact@v3' },
+      { match: /Wait for pages artifact/i, label: '等待产物就绪', cmd: 'curl api.github.com/…/artifacts' },
+      { match: /deploy-pages/i, label: '发布到 GitHub Pages', cmd: 'actions/deploy-pages@v4' }
+    ];
+    function stepIndexFor(name) {
+      for (var i = 0; i < DEPLOY_STEPS.length; i++) if (DEPLOY_STEPS[i].match.test(name)) return i;
+      return -1;
+    }
+    function fmtDuration(ms) {
+      var s = Math.max(0, Math.round(ms / 1000));
+      return s < 60 ? s + ' 秒' : Math.floor(s / 60) + ' 分 ' + (s % 60) + ' 秒';
+    }
+    function setDeployStatus(kind, text) {
+      deployKind = kind || '';
+      document.querySelectorAll('[data-deploy]').forEach(function (el) {
+        el.className = 'deploy' + (kind ? ' ' + kind : '');
+        var span = el.querySelector('span');
+        if (span && text) span.textContent = text;
+      });
+    }
     document.querySelectorAll('[data-deploy]').forEach(function (el) {
       el.addEventListener('click', function () { if (deployKind === 'fail') rerunDeploy(); });
     });
-    /* 打开后台时先看一眼最近一次部署的结果，失败的直接提示可重跑 */
+
+    var deploy = { sha: null, label: '', runId: null, startedAt: 0, timer: null, active: -1, cmd: '', done: false, errorTitle: '', errorText: '' };
+
+    /* 进度面板：waiting = 等 Actions 启动；running = 构建中；done / fail / timeout = 已结束 */
+    function renderDeployPanel(stateName) {
+      $('#deployPanel').hidden = false;
+      var head = $('#dpHead'), fill = $('#dpBarFill');
+      $('#dpSub').textContent = deploy.sha ? deploy.sha.slice(0, 7) + ' · ' + deploy.label : deploy.label;
+      var html = '<li class="ok"><i></i><div><b>' + (deploy.sha ? '已提交到仓库' : '已触发部署') + '</b></div></li>';
+      head.className = 'dp-head';
+      if (stateName === 'waiting') {
+        fill.className = 'indeterminate';
+        html += '<li class="run"><i></i><div><b>等待 GitHub Actions 启动</b><span>通常在推送后 10–30 秒内开始</span></div></li>';
+        DEPLOY_STEPS.forEach(function (s) { html += '<li><i></i><div><b>' + s.label + '</b><span class="cmd">' + esc(s.cmd) + '</span></div></li>'; });
+      } else {
+        if (stateName === 'running') {
+          fill.className = '';
+          fill.style.width = Math.max(8, Math.min(94, Math.round(((deploy.active + 1) / (DEPLOY_STEPS.length + 1)) * 100))) + '%';
+        }
+        DEPLOY_STEPS.forEach(function (s, idx) {
+          var cls = idx < deploy.active ? 'ok' : '';
+          if (idx === deploy.active && stateName === 'running') cls = 'run';
+          if (idx === deploy.active && stateName === 'fail') cls = 'fail';
+          if (stateName === 'done') cls = 'ok';
+          var cmd = (idx === deploy.active && deploy.cmd) ? deploy.cmd : s.cmd;
+          html += '<li class="' + cls + '"><i></i><div><b>' + s.label + '</b><span class="cmd">' + esc(cmd) + '</span></div></li>';
+        });
+      }
+      if (stateName === 'done') {
+        head.className = 'dp-head ok';
+        fill.className = 'ok'; fill.style.width = '100%';
+        html += '<li class="ok"><i></i><div><b>网站已更新</b><span>刷新网站即可看到新内容</span></div></li>';
+      } else if (stateName === 'fail') {
+        head.className = 'dp-head fail';
+        fill.className = 'fail';
+        html += '<li class="fail"><i></i><div><b>' + esc(deploy.errorTitle) + '</b><span>' + esc(deploy.errorText) + '</span></div></li>';
+      } else if (stateName === 'timeout') {
+        fill.className = 'indeterminate';
+        html += '<li><i></i><div><b>构建耗时较长</b><span>请到 GitHub Actions 查看进度</span></div></li>';
+      } else {
+        html += '<li><i></i><div><b>完成</b></div></li>';
+      }
+      $('#dpSteps').innerHTML = html;
+      var runUrl = deploy.runId ? ACTIONS_URL + '/runs/' + deploy.runId : ACTIONS_URL;
+      $('#dpLink').href = runUrl;
+      $('#dpLog').href = runUrl;
+      $('#dpTime').textContent = '用时 ' + fmtDuration(Date.now() - deploy.startedAt);
+      $('#dpActions').hidden = !(stateName === 'done' || stateName === 'fail' || stateName === 'timeout');
+      $('#dpRerun').hidden = stateName !== 'fail';
+      $('#dpSite').hidden = stateName !== 'done';
+      $('#dpLog').hidden = stateName === 'done';
+    }
+
+    /* 开始跟踪一次部署：sha 是本次提交，label 显示在面板标题旁 */
+    function startDeployTracking(sha, label) {
+      deploy.sha = sha || null;
+      deploy.label = label || '网站部署';
+      deploy.runId = null; deploy.startedAt = Date.now();
+      deploy.active = -1; deploy.cmd = ''; deploy.done = false;
+      state.lastCommitSha = deploy.sha;
+      setDeployStatus('pending', '网站构建中…');
+      document.title = '⏳ 部署中 · ' + BASE_TITLE;
+      renderDeployPanel('waiting');
+      if (deploy.timer) clearInterval(deploy.timer);
+      deploy.timer = setInterval(pollDeploy, 5000);
+      pollDeploy();
+    }
+    function pollDeploy() {
+      if (!deploy.timer) return;
+      var elapsed = Date.now() - deploy.startedAt;
+      $('#dpTime').textContent = '用时 ' + fmtDuration(elapsed);
+      if (elapsed > 8 * 60000) return finishDeploy('timeout');
+      GH.latestRun(5).then(function (data) {
+        var runs = data.workflow_runs || [];
+        var run = deploy.sha ? runs.filter(function (r) { return r.head_sha === deploy.sha; })[0] : runs[0];
+        if (!run) { renderDeployPanel('waiting'); return; }
+        deploy.runId = run.id;
+        /* 刚触发时 GitHub 的状态更新会滞后几秒，先别把上一次的结果当成这次的 */
+        if (run.status === 'completed' && elapsed < 8000) return;
+        if (run.status === 'completed') return finishDeploy(run.conclusion === 'success' ? 'done' : 'fail', run);
+        return GH.jobs(run.id).then(function (jobs) {
+          var steps = (jobs.jobs && jobs.jobs[0] && jobs.jobs[0].steps) || [];
+          var active = -1, cmd = '';
+          steps.forEach(function (st) {
+            var idx = stepIndexFor(st.name);
+            if (idx < 0) return;
+            if (st.status === 'in_progress') { active = idx; cmd = st.name; }
+            else if (st.status === 'completed' && active < 0) { active = idx + 1; }
+          });
+          deploy.active = active; deploy.cmd = cmd;
+          renderDeployPanel('running');
+          setDeployStatus('pending', cmd ? '构建中：' + (DEPLOY_STEPS[stepIndexFor(cmd)] || {}).label : '网站构建中…');
+        }).catch(function () {
+          /* 读不到步骤明细（Token 没有 Actions 读权限）时，只跟踪整体状态 */
+          deploy.active = -1; deploy.cmd = '';
+          renderDeployPanel('running');
+        });
+      }).catch(function () {
+        /* 读不到运行记录时等下一次轮询，超过 8 分钟会提示去 Actions 查看 */
+      });
+    }
+    function finishDeploy(result, run) {
+      clearInterval(deploy.timer); deploy.timer = null; deploy.done = true;
+      var elapsed = Date.now() - deploy.startedAt;
+      if (result === 'done') {
+        deploy.active = DEPLOY_STEPS.length;
+        renderDeployPanel('done');
+        setDeployStatus('ok', '网站已更新 ✓');
+        toast('网站已更新，用时 ' + fmtDuration(elapsed), 'ok');
+        document.title = '✅ 网站已更新 · ' + BASE_TITLE;
+        setTimeout(function () { if (deploy.done && deployKind === 'ok') $('#deployPanel').hidden = true; }, 12000);
+        return;
+      }
+      if (result === 'timeout') {
+        renderDeployPanel('timeout');
+        setDeployStatus('', '构建耗时较长，请到 Actions 查看');
+        toast('构建耗时较长，请到 GitHub Actions 查看进度', 'error');
+        return;
+      }
+      var cancelled = run && run.conclusion === 'cancelled';
+      deploy.errorTitle = cancelled ? '部署已取消' : '部署失败';
+      deploy.errorText = cancelled ? '这次构建在 GitHub 上被取消了，可以重新部署' : '构建过程中某一步出错，查看构建详情可看到日志';
+      renderDeployPanel('fail');
+      setDeployStatus('fail', '构建失败，点击重跑');
+      toast('部署失败，可点击「重新部署」重试', 'error');
+      document.title = '❌ 部署失败 · ' + BASE_TITLE;
+    }
+    $('#dpClose').addEventListener('click', function () {
+      if (deploy.timer) { clearInterval(deploy.timer); deploy.timer = null; }
+      $('#deployPanel').hidden = true;
+      document.title = BASE_TITLE;
+    });
+    $('#dpRerun').addEventListener('click', rerunDeploy);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !deploy.timer) document.title = BASE_TITLE;
+    });
+
+    /* 打开后台时先看一眼最近一次部署：进行中就继续跟踪，失败的直接提示可重跑 */
     function checkDeployStatus() {
-      GH.latestRun().then(function (data) {
+      GH.latestRun(1).then(function (data) {
         var run = data.workflow_runs && data.workflow_runs[0];
         if (!run) { setDeployStatus('', '尚未部署过'); return; }
         if (run.status === 'completed') {
@@ -1017,59 +1252,30 @@
           else setDeployStatus('fail', '构建失败，点击重跑');
           return;
         }
-        state.lastCommitSha = run.head_sha;
-        scheduleDeployPoll();
+        startDeployTracking(run.head_sha, '进行中的部署');
       }).catch(function () {
         setDeployStatus('', '无法获取构建状态（Token 需 Actions: Read 权限）');
       });
     }
     /* 一键重跑：优先走 GitHub 接口；没有写权限时退回到打开 Actions 页面手动点 Re-run all jobs */
     function rerunDeploy() {
+      var target = null;
       setBusy(true);
-      GH.latestRun().then(function (data) {
-        var run = data.workflow_runs && data.workflow_runs[0];
-        if (!run) throw new Error('没有找到任何部署记录');
-        var path = run.conclusion === 'failure' ? '/rerun-failed-jobs' : '/rerun';
-        return GH.request('POST', GH.repo + '/actions/runs/' + run.id + path);
+      GH.latestRun(1).then(function (data) {
+        target = data.workflow_runs && data.workflow_runs[0];
+        if (!target) throw new Error('没有找到任何部署记录');
+        var path = target.conclusion === 'failure' ? '/rerun-failed-jobs' : '/rerun';
+        return GH.request('POST', GH.repo + '/actions/runs/' + target.id + path);
       }).then(function () {
-        toast('已触发重新部署，通常 1–2 分钟完成', 'ok');
-        scheduleDeployPoll();
+        toast('已触发重新部署', 'ok');
+        startDeployTracking(target.head_sha, '重新部署');
       }).catch(function (err) {
         var msg = /not accessible|forbidden|403/i.test(err && err.message) ? 'Token 缺少 Actions: Read and write 权限' : friendlyError(err);
         toast('接口重跑失败：' + msg, 'error');
         if (confirm('无法通过接口自动重跑，可能是 Token 缺少 Actions 写入权限。\n是否打开 GitHub Actions 页面，手动点击 Re-run all jobs？')) {
-          window.open('https://github.com/' + CFG.owner + '/' + CFG.repo + '/actions', '_blank');
+          window.open(ACTIONS_URL, '_blank');
         }
       }).then(function () { setBusy(false); });
-    }
-    function scheduleDeployPoll() {
-      setDeployStatus('pending', '网站构建中…');
-      deployStart = Date.now();
-      if (deployTimer) clearInterval(deployTimer);
-      deployTimer = setInterval(pollDeploy, 10000);
-      pollDeploy();
-    }
-    function pollDeploy() {
-      if (Date.now() - deployStart > 240000) {
-        clearInterval(deployTimer); deployTimer = null;
-        setDeployStatus('', '可在 GitHub Actions 查看构建进度');
-        return;
-      }
-      GH.latestRun().then(function (data) {
-        var run = data.workflow_runs && data.workflow_runs[0];
-        if (!run) return;
-        if (state.lastCommitSha && run.head_sha !== state.lastCommitSha) return;
-        /* 刚触发重跑时 GitHub 的状态更新会滞后几秒，先别把上一次的结果当成这次的 */
-        if (Date.now() - deployStart < 8000 && run.status === 'completed') return;
-        if (run.status !== 'completed') return;
-        clearInterval(deployTimer); deployTimer = null;
-        if (run.conclusion === 'success') setDeployStatus('ok', '网站已更新 ✓');
-        else if (run.conclusion === 'cancelled') setDeployStatus('', '上一次构建已被新的部署替代');
-        else setDeployStatus('fail', '构建失败，点击重跑');
-      }).catch(function () {
-        clearInterval(deployTimer); deployTimer = null;
-        setDeployStatus('', '无法获取构建状态（Token 需 Actions: Read 权限）');
-      });
     }
 
     /* ================= 启动 ================= */
