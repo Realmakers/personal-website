@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>王宇涵 · 数据研发工程师</title>
+  <meta name="description" content="王宇涵的个人网站 — 数据研发工程师，专注电商广告数据与 AI 应用。在这里查看我的作品项目、技术文章与思考。">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230071e3'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='PingFang SC'%3E王%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --gray: #86868b;
+      --gray-light: #a1a1a6;
+      --bg: #ffffff;
+      --bg-alt: #f5f5f7;
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --line: #d2d2d7;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+              "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 1.47;
+      letter-spacing: -0.01em;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--blue); color: #fff; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    /* 宽版容器：视觉模块（卡片栅格、数据面板）在宽屏下充分铺开，避免两侧大块空白 */
+    .wrap-wide { max-width: 1360px; margin: 0 auto; padding: 0 22px; }
+
+    /* ---------- 导航 ---------- */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(251, 251, 253, 0.8);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 22px;
+      height: 48px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-size: 17px; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { font-size: 12px; color: rgba(29, 29, 31, 0.8); text-decoration: none; transition: color .25s ease; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { font-size: 12px; color: #fff; background: var(--blue); text-decoration: none; padding: 5px 14px; border-radius: 980px; transition: background .25s ease; }
+    .nav-cta:hover { background: var(--blue-hover); }
+    /* 移动端汉堡按钮 */
+    .nav-burger {
+      display: none; flex-direction: column; justify-content: center; gap: 5px;
+      width: 40px; height: 40px; padding: 8px; background: none; border: 0; cursor: pointer;
+    }
+    .nav-burger i { display: block; width: 18px; height: 1.5px; background: var(--ink); border-radius: 1px; transition: transform .3s ease, opacity .3s ease; }
+    body.nav-open .nav-burger i:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    body.nav-open .nav-burger i:nth-child(2) { opacity: 0; }
+    body.nav-open .nav-burger i:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .mobile-menu {
+      display: none; position: fixed; top: 48px; left: 0; right: 0; z-index: 95;
+      background: rgba(251, 251, 253, 0.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 6px 22px 18px;
+    }
+    body.nav-open .mobile-menu { display: block; }
+    .mobile-menu a {
+      display: block; padding: 13px 0; font-size: 15px; color: var(--ink);
+      text-decoration: none; border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .mobile-menu a:last-child { border-bottom: 0; }
+
+    /* ---------- 通用排版 ---------- */
+    .eyebrow {
+      font-size: 19px; font-weight: 600;
+      background: linear-gradient(90deg, #0071e3 0%, #00c7be 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; }
+    .headline { font-size: clamp(40px, 7vw, 80px); line-height: 1.07; }
+    .subhead { font-size: clamp(21px, 3vw, 28px); line-height: 1.2; font-weight: 600; color: var(--ink); }
+    .desc { font-size: 19px; color: var(--gray); line-height: 1.5; }
+    .link-more { font-size: 17px; color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .link-more:hover { text-decoration: underline; }
+    .link-more::after { content: '›'; font-size: 1.2em; }
+    .link-back { font-size: 14px; color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .link-back::before { content: '‹'; font-size: 1.3em; }
+    .link-back:hover { text-decoration: underline; }
+    .btn-pill {
+      display: inline-block; font-size: 17px; color: #fff; background: var(--blue);
+      text-decoration: none; padding: 12px 26px; border-radius: 980px; transition: background .25s ease;
+    }
+    .btn-pill:hover { background: var(--blue-hover); }
+
+    /* ---------- 局部导航（苹果产品页 Sub-Nav） ---------- */
+    .subnav {
+      position: sticky; top: 48px; z-index: 90;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    }
+    .subnav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 22px;
+      height: 54px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .subnav-title { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+    .subnav-inner .btn-pill { font-size: 14px; padding: 7px 18px; }
+
+    /* ---------- 首页 ---------- */
+    .hero { padding: 150px 0 90px; text-align: center; position: relative; overflow: hidden; }
+    .hero::before {
+      content: ''; position: absolute; top: -240px; left: 50%; transform: translateX(-50%);
+      width: min(1400px, 120vw); height: 640px;
+      background: radial-gradient(closest-side, rgba(0, 113, 227, 0.10), transparent);
+      pointer-events: none;
+    }
+    /* 两侧通栏氛围光：宽屏下消除边缘"纯空白"的空旷感 */
+    .hero::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(560px 460px at 0% 58%, rgba(0, 113, 227, 0.055), transparent 70%),
+        radial-gradient(560px 460px at 100% 42%, rgba(0, 199, 190, 0.055), transparent 70%);
+    }
+    .hero h1 { margin-top: 18px; }
+    .hero .subhead { margin-top: 22px; }
+    .hero .desc { margin: 18px auto 0; max-width: 640px; }
+    .hero-actions { margin-top: 36px; display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
+    .hero-visual {
+      margin: 72px auto 0; max-width: min(1280px, 92vw); border-radius: 28px;
+      background: linear-gradient(180deg, #fbfbfd 0%, #f0f0f4 100%);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.10);
+      padding: 48px 44px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; text-align: left;
+    }
+    .panel-title { font-size: 13px; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 16px; }
+    .bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; }
+    .bars i { flex: 1; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #0071e3, #79b8ff); animation: grow 1.2s cubic-bezier(.2,.7,.3,1) both; }
+    .bars i:nth-child(2) { animation-delay: .06s; } .bars i:nth-child(3) { animation-delay: .12s; }
+    .bars i:nth-child(4) { animation-delay: .18s; } .bars i:nth-child(5) { animation-delay: .24s; }
+    .bars i:nth-child(6) { animation-delay: .30s; } .bars i:nth-child(7) { animation-delay: .36s; }
+    .bars i:nth-child(8) { animation-delay: .42s; }
+    @keyframes grow { from { height: 4%; opacity: .3; } to { opacity: 1; } }
+    .kpi-stack { display: flex; flex-direction: column; gap: 14px; }
+    .kpi { background: #fff; border: 1px solid rgba(0, 0, 0, 0.06); border-radius: 18px; padding: 18px 22px; }
+    .kpi b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+    .kpi span { font-size: 14px; color: var(--gray); }
+
+    .tiles-section { padding: 60px 0 80px; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .tile {
+      border-radius: 28px; padding: 56px 40px; min-height: 480px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      background: var(--bg-alt); overflow: hidden; position: relative; color: var(--ink);
+    }
+    .tile h3 { font-size: 32px; font-weight: 600; line-height: 1.15; }
+    .tile p { font-size: 17px; color: var(--gray); margin-top: 12px; max-width: 380px; }
+    .tile .link-more { margin-top: 16px; }
+    .tile-dark { background: #000; color: #f5f5f7; }
+    .tile-dark p { color: #a1a1a6; }
+    .tile-visual { margin-top: auto; padding-top: 40px; width: 100%; }
+    .ring {
+      width: clamp(130px, 24vw, 190px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
+      background: conic-gradient(#0071e3 0 62%, #d1443c 62% 80%, #f56300 80% 92%, #333 92% 100%);
+      position: relative;
+    }
+    .ring::after { content: ''; position: absolute; inset: 14%; border-radius: 50%; background: #000; }
+    .orb {
+      width: clamp(150px, 26vw, 210px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.9), transparent 40%),
+                  linear-gradient(135deg, #0071e3, #79b8ff 40%, #00c7be);
+      filter: saturate(1.1);
+    }
+    .code-panel {
+      background: #1d1d1f; border-radius: 18px; padding: 22px 24px; text-align: left;
+      font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13.5px; line-height: 1.75; color: #d0d0d5;
+      box-shadow: 0 20px 50px rgba(0,0,0,.18);
+    }
+    .code-panel .k { color: #ff7ab2; } .code-panel .s { color: #a8e667; } .code-panel .c { color: #6e6e73; }
+    .stack-cards { position: relative; height: 200px; width: 300px; margin: 0 auto; }
+    .stack-cards i { position: absolute; inset: 0; background: #fff; border-radius: 18px; border: 1px solid rgba(0,0,0,.07); box-shadow: 0 12px 30px rgba(0,0,0,.08); }
+    .stack-cards i:nth-child(1) { transform: rotate(-6deg) translate(-14px, 8px); }
+    .stack-cards i:nth-child(2) { transform: rotate(4deg) translate(10px, 2px); }
+    .stack-cards i:nth-child(3) { display: flex; flex-direction: column; justify-content: center; padding: 26px; gap: 10px; }
+    .stack-cards i:nth-child(3) b { font-size: 16px; color: var(--ink); font-family: var(--font); }
+    .stack-cards i:nth-child(3) span { height: 6px; border-radius: 3px; background: #e8e8ed; display: block; }
+    .stack-cards i:nth-child(3) span:nth-of-type(1) { width: 85%; }
+    .stack-cards i:nth-child(3) span:nth-of-type(2) { width: 70%; }
+    .stack-cards i:nth-child(3) span:nth-of-type(3) { width: 55%; background: #bfe0ff; }
+
+    .section { padding: 120px 0; }
+    .section-alt { background: var(--bg-alt); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .about-grid .desc { margin-top: 20px; }
+    .stats-apple { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .stat-apple { background: #fff; border-radius: 22px; padding: 28px 30px; }
+    .stat-apple b { display: block; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+    .stat-apple span { font-size: 14px; color: var(--gray); }
+
+    .works { background: #000; color: #f5f5f7; padding: 130px 0; }
+    .works-head { text-align: center; margin-bottom: 72px; }
+    .works-head h2 { font-size: clamp(36px, 5.5vw, 64px); line-height: 1.1; }
+    .works-head p { margin-top: 18px; font-size: 19px; color: #a1a1a6; }
+    .work-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .work-card {
+      background: #1d1d1f; border-radius: 28px; padding: 44px 32px 36px;
+      min-height: 420px; display: flex; flex-direction: column;
+      transition: transform .35s ease; text-decoration: none; color: #f5f5f7; cursor: pointer;
+    }
+    .work-card:hover { transform: translateY(-6px); }
+    .work-card .num { font-size: 13px; font-weight: 600; color: #a1a1a6; letter-spacing: .1em; }
+    .work-card h3 { font-size: 24px; line-height: 1.25; margin-top: 14px; }
+    .work-card p { font-size: 15px; color: #a1a1a6; margin-top: 12px; line-height: 1.55; }
+    .work-card .tags { margin-top: auto; padding-top: 24px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .work-card .tags span { font-size: 12px; color: #d0d0d5; background: rgba(255,255,255,.1); padding: 5px 12px; border-radius: 980px; }
+    .work-visual { height: 120px; border-radius: 16px; margin-bottom: 26px; }
+    .wv-1 { background: linear-gradient(135deg, #0071e3, #00c7be); }
+    .wv-2 { background: linear-gradient(135deg, #f56300, #d1443c); }
+    .wv-3 { background: linear-gradient(135deg, #5e5ce6, #79b8ff); }
+
+    .writing-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 44px; }
+    .writing-head h2 { font-size: clamp(32px, 4.5vw, 48px); }
+    .post {
+      display: grid; grid-template-columns: 110px 1fr auto; gap: 28px; align-items: center;
+      padding: 28px 4px; border-top: 1px solid var(--line);
+      text-decoration: none; color: var(--ink); transition: background .25s ease;
+    }
+    .post:last-of-type { border-bottom: 1px solid var(--line); }
+    .post:hover h4 { color: var(--blue); }
+    .post time { font-size: 14px; color: var(--gray); font-variant-numeric: tabular-nums; }
+    .post h4 { font-size: 21px; font-weight: 600; line-height: 1.4; transition: color .25s ease; }
+    .post p { font-size: 15px; color: var(--gray); margin-top: 4px; }
+    .post .chevron { color: var(--gray-light); font-size: 22px; }
+
+    .contact { text-align: center; padding: 130px 0; }
+    .contact h2 { font-size: clamp(36px, 6vw, 64px); line-height: 1.12; }
+    .contact .desc { margin: 20px auto 0; max-width: 560px; }
+    .contact .btn-pill { margin-top: 36px; font-size: 19px; padding: 14px 32px; }
+
+    footer { background: var(--bg-alt); color: var(--gray); font-size: 12px; padding: 40px 0 60px; border-top: 1px solid var(--line); }
+    .foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .foot-cols b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 12px; font-size: 12px; }
+    .foot-cols a { display: block; color: var(--gray); text-decoration: none; margin-bottom: 8px; }
+    .foot-cols a:hover { color: var(--ink); }
+    .foot-legal { padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .foot-legal .links { display: flex; gap: 16px; }
+    .foot-legal a { color: var(--gray); text-decoration: none; }
+    .foot-legal a:hover { color: var(--ink); }
+
+    /* ---------- 详情页 ---------- */
+    .detail-hero { text-align: center; padding: 90px 0 64px; }
+    .detail-hero h1 { font-size: clamp(38px, 6vw, 72px); line-height: 1.1; margin-top: 16px; }
+    .detail-hero .desc { margin: 22px auto 0; max-width: 640px; }
+    .detail-hero .meta-row {
+      margin-top: 26px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .meta-chip { font-size: 13px; color: var(--gray); background: var(--bg-alt); padding: 6px 16px; border-radius: 980px; }
+    .detail-visual {
+      border-radius: 28px; min-height: clamp(260px, 42vw, 420px); position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .detail-visual .big-num {
+      font-size: clamp(90px, 16vw, 190px); font-weight: 700; letter-spacing: -0.04em;
+      color: rgba(255,255,255,.92); line-height: 1;
+    }
+    .detail-visual .big-num small { display: block; font-size: 15px; font-weight: 600; letter-spacing: .3em; color: rgba(255,255,255,.7); text-align: center; margin-top: 12px; }
+    .dv-1 { background: linear-gradient(135deg, #0071e3 0%, #00c7be 100%); }
+    .dv-2 { background: linear-gradient(135deg, #f56300 0%, #d1443c 100%); }
+    .dv-3 { background: linear-gradient(135deg, #1d1d1f 0%, #3a3a3f 60%, #5e5ce6 100%); }
+
+    .impact { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+    .impact-card { background: var(--bg-alt); border-radius: 22px; padding: 32px 28px; text-align: center; }
+    .impact-card b { display: block; font-size: 44px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+    .impact-card span { font-size: 14px; color: var(--gray); }
+
+    .feature-rows { padding: 100px 0; }
+    .feature-row { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 56px 0; }
+    .feature-row .desc { margin-top: 14px; }
+    .feature-visual { border-radius: 24px; min-height: 300px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .fv-light { background: var(--bg-alt); }
+    .fv-dark { background: #000; }
+    .fv-grad-1 { background: linear-gradient(135deg, #e8f1ff, #d3e8ff); }
+    .fv-grad-2 { background: linear-gradient(135deg, #e6fffb, #ccf3ee); }
+    .feature-visual .glyph { font-size: 120px; font-weight: 700; letter-spacing: -0.04em; color: #0071e3; opacity: .85; }
+    .fv-dark .glyph { color: #f5f5f7; opacity: .9; }
+    .fv-grad-1 .glyph { color: #0071e3; }
+    .fv-grad-2 .glyph { color: #00a89d; }
+
+    .spec-table { width: 100%; border-collapse: collapse; margin-top: 40px; }
+    .spec-table th, .spec-table td { text-align: left; padding: 16px 8px; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .spec-table th { color: var(--gray); font-weight: 400; width: 180px; }
+
+    .more-works { background: #000; color: #f5f5f7; padding: 110px 0; }
+    .more-works h2 { font-size: clamp(30px, 4.5vw, 44px); text-align: center; margin-bottom: 56px; }
+
+    /* ---------- 文章列表页 ---------- */
+    .page-head { text-align: center; padding: 90px 0 56px; }
+    .page-head h1 { font-size: clamp(38px, 6vw, 64px); margin-top: 14px; }
+    .page-head .desc { margin: 18px auto 0; max-width: 560px; }
+    .post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-bottom: 110px; }
+    .post-card {
+      background: var(--bg-alt); border-radius: 24px; overflow: hidden;
+      text-decoration: none; color: var(--ink); display: flex; flex-direction: column;
+      transition: transform .35s ease, box-shadow .35s ease;
+    }
+    .post-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,.10); }
+    .post-card:hover h3 { color: var(--blue); }
+    .post-cover { height: 150px; }
+    .pc-1 { background: linear-gradient(135deg, #0071e3, #79b8ff); }
+    .pc-2 { background: linear-gradient(135deg, #00c7be, #a8e667); }
+    .pc-3 { background: linear-gradient(135deg, #f56300, #ffb340); }
+    .pc-4 { background: linear-gradient(135deg, #5e5ce6, #a79bff); }
+    .pc-5 { background: linear-gradient(135deg, #d1443c, #ff8a80); }
+    .pc-6 { background: linear-gradient(135deg, #1d1d1f, #4a4a4f); }
+    .post-card-body { padding: 26px 24px 28px; display: flex; flex-direction: column; flex: 1; }
+    .post-card time { font-size: 13px; color: var(--gray); }
+    .post-card h3 { font-size: 20px; line-height: 1.4; margin-top: 10px; transition: color .25s ease; }
+    .post-card p { font-size: 14px; color: var(--gray); margin-top: 10px; line-height: 1.55; }
+    .post-card .cat { margin-top: auto; padding-top: 18px; font-size: 12px; color: var(--blue); font-weight: 500; }
+
+    /* ---------- 文章详情页 ---------- */
+    .article-hero { text-align: center; padding: 80px 0 40px; }
+    .article-hero .cat { font-size: 14px; font-weight: 600; color: var(--blue); letter-spacing: .06em; }
+    .article-hero h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.2; margin-top: 16px; }
+    .article-hero .desc { margin: 18px auto 0; max-width: 620px; }
+    .article-hero time { display: block; margin-top: 18px; font-size: 14px; color: var(--gray); }
+    .article-cover { border-radius: 28px; height: clamp(200px, 36vw, 320px); margin: 36px 0 64px; }
+    .article-body { max-width: 680px; margin: 0 auto; padding-bottom: 40px; }
+    .article-body h2 { font-size: 26px; margin: 48px 0 16px; }
+    .article-body p { font-size: 18px; line-height: 1.8; color: #333336; margin-bottom: 22px; }
+    .article-body blockquote {
+      margin: 36px 0; padding: 24px 28px; border-left: 4px solid var(--blue);
+      background: var(--bg-alt); border-radius: 0 18px 18px 0;
+      font-size: 19px; line-height: 1.7; color: var(--ink); font-weight: 500;
+    }
+    .article-body pre {
+      background: #1d1d1f; color: #d0d0d5; border-radius: 16px;
+      padding: 22px 26px; margin: 30px 0; overflow-x: auto;
+      font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-size: 14px; line-height: 1.7;
+    }
+    .article-body h3 { font-size: 21px; margin: 36px 0 12px; }
+    .article-body a { color: var(--blue); text-decoration: none; }
+    .article-body a:hover { text-decoration: underline; }
+    .article-body ul, .article-body ol { margin: 0 0 22px 1.4em; font-size: 18px; line-height: 1.8; color: #333336; }
+    .article-body li { margin-bottom: 6px; }
+    .article-body img { display: block; max-width: 100%; border-radius: 18px; margin: 30px auto; }
+    .article-body hr { border: 0; border-top: 1px solid var(--line); margin: 44px 0; }
+    .article-body code:not(pre code) {
+      background: var(--bg-alt); border-radius: 6px; padding: 2px 7px;
+      font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em;
+    }
+    .author-card {
+      margin-top: 60px; background: var(--bg-alt); border-radius: 24px; padding: 32px;
+      display: flex; align-items: center; gap: 22px;
+    }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #0071e3, #00c7be);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 24px; font-weight: 600;
+    }
+    .author-card b { display: block; font-size: 17px; }
+    .author-card span { font-size: 14px; color: var(--gray); }
+    .related { background: var(--bg-alt); padding: 100px 0; }
+    .related h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 44px; }
+    .related-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .related-card {
+      background: #fff; border-radius: 22px; padding: 30px 28px;
+      text-decoration: none; color: var(--ink); transition: transform .3s ease;
+    }
+    .related-card:hover { transform: translateY(-4px); }
+    .related-card:hover h3 { color: var(--blue); }
+    .related-card time { font-size: 13px; color: var(--gray); }
+    .related-card h3 { font-size: 19px; line-height: 1.45; margin-top: 10px; transition: color .25s ease; }
+
+    /* ---------- 滚动渐显 ---------- */
+    .fade { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+    .fade.in-view { opacity: 1; transform: none; }
+
+    /* ---------- 细节打磨（对标苹果官网） ---------- */
+    body { -webkit-tap-highlight-color: transparent; }
+    [id] { scroll-margin-top: 64px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+    .skip-link {
+      position: absolute; left: 16px; top: -60px; z-index: 200;
+      background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 980px;
+      font-size: 14px; text-decoration: none; transition: top .2s ease;
+    }
+    .skip-link:focus { top: 12px; }
+    /* 求职公告丝带（Apple Promo Ribbon） */
+    .ribbon {
+      margin-top: 48px; padding: 12px 22px; text-align: center;
+      background: var(--bg-alt); border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 14px; color: var(--ink);
+    }
+    .ribbon a { color: var(--blue); text-decoration: none; }
+    .ribbon a:hover { text-decoration: underline; }
+    /* 首屏入场动画（逐级上浮） */
+    @keyframes riseIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    .hero .eyebrow, .hero h1, .hero .subhead, .hero .desc, .hero-actions { animation: riseIn .8s cubic-bezier(.2,.7,.3,1) both; }
+    .hero h1 { animation-delay: .08s; }
+    .hero .subhead { animation-delay: .16s; }
+    .hero .desc { animation-delay: .24s; }
+    .hero-actions { animation-delay: .32s; }
+    /* 链接箭头微动效 */
+    .link-more::after { display: inline-block; transition: transform .25s ease; }
+    .link-more:hover::after { transform: translateX(3px); }
+    .work-visual { transition: transform .5s ease; }
+    .work-card:hover .work-visual { transform: scale(1.04); }
+    /* 渐变文字（Apple Pro 页标题同款） */
+    .grad-text {
+      background: linear-gradient(90deg, #79b8ff 0%, #00c7be 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    /* 详情页滚动锚点导航 */
+    .subnav-center { flex: 1; display: flex; justify-content: center; min-width: 0; }
+    .subnav-links { display: none; gap: 26px; }
+    .subnav.has-links .subnav-title { display: none; }
+    .subnav.has-links .subnav-links { display: flex; }
+    .subnav-links a {
+      font-size: 12px; color: var(--gray); text-decoration: none; padding: 4px 0;
+      border-bottom: 1.5px solid transparent; transition: color .2s ease, border-color .2s ease;
+    }
+    .subnav-links a.active, .subnav-links a:hover { color: var(--ink); border-bottom-color: var(--blue); }
+    /* 404 */
+    .notfound { text-align: center; padding: 160px 0 120px; }
+    .notfound h1 { font-size: clamp(48px, 8vw, 96px); line-height: 1.05; }
+    .notfound .num { font-size: clamp(90px, 16vw, 180px); font-weight: 700; letter-spacing: -0.04em; color: var(--bg-alt); line-height: 1; display: block; }
+    .notfound .desc { margin: 20px auto 32px; max-width: 440px; }
+
+    [hidden] { display: none !important; }
+
+    /* ---------- 超宽屏（≥1440px）：容器与留白同步放大，保持充满感 ---------- */
+    @media (min-width: 1440px) {
+      .wrap { max-width: 1200px; }
+      .wrap-wide { max-width: 1440px; }
+      .hero { padding: 170px 0 110px; }
+      .section, .works, .contact { padding: 140px 0; }
+      .hero-visual { max-width: 1400px; padding: 56px 52px; }
+      .tile { min-height: 520px; }
+    }
+    /* ---------- 超宽显示器（≥1680px，如 1920 屏）：再放宽一档，避免大屏两侧空旷 ---------- */
+    @media (min-width: 1680px) {
+      .wrap { max-width: 1280px; }
+      .wrap-wide { max-width: 1720px; }
+      .hero-visual { max-width: 1680px; }
+      .nav-inner, .subnav-inner { max-width: 1720px; }
+    }
+    /* ---------- 响应式（参考苹果官网断点体系：1068 / 734 / 480 + 横屏） ---------- */
+    @media (max-width: 1068px) {
+      .work-cards { grid-template-columns: repeat(2, 1fr); }
+      .work-card { min-height: auto; }
+      .post-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { gap: 44px; }
+      .hero-visual { padding: 36px 32px; }
+    }
+    @media (max-width: 900px) {
+      .hero-visual { grid-template-columns: 1fr; }
+      .tiles { grid-template-columns: 1fr; }
+      .tile { min-height: auto; padding: 44px 28px; }
+      .tile-visual { padding-top: 32px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .foot-cols { grid-template-columns: 1fr 1fr; }
+      .impact { grid-template-columns: 1fr; }
+      .feature-row { grid-template-columns: 1fr; gap: 24px; }
+      .feature-row .feature-visual { order: 2; min-height: 240px; }
+      .related-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 734px) {
+      body { font-size: 16px; }
+      .wrap { padding: 0 18px; }
+      .section, .works, .contact { padding: 76px 0; }
+      .hero { padding: 104px 0 64px; }
+      .hero-actions { gap: 18px; }
+      .hero-visual { margin-top: 48px; padding: 28px 22px; border-radius: 22px; }
+      .bars { height: 120px; }
+      .tile { border-radius: 22px; padding: 40px 24px; }
+      .tile h3 { font-size: 28px; }
+      .work-cards, .post-grid { grid-template-columns: 1fr; }
+      .work-card { padding: 34px 26px 30px; }
+      .post { grid-template-columns: 1fr; gap: 6px; padding: 22px 2px; }
+      .post .chevron { display: none; }
+      .detail-hero { padding: 64px 0 44px; }
+      .detail-visual { min-height: 260px; border-radius: 22px; }
+      .article-hero { padding: 64px 0 32px; }
+      .article-cover { margin: 24px 0 44px; }
+      .article-body p { font-size: 17px; }
+      .author-card { padding: 24px; }
+      .subnav { top: 48px; }
+      .subnav-inner { height: 48px; }
+      .subnav-title { font-size: 16px; max-width: 42vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .subnav-inner .btn-pill { padding: 6px 14px; font-size: 13px; }
+      .subnav.has-links .subnav-links { display: none; }
+      .subnav.has-links .subnav-title { display: block; }
+      .stat-apple { padding: 22px; }
+      .stat-apple b { font-size: 32px; }
+      .impact-card b { font-size: 36px; }
+      .page-head { padding: 64px 0 40px; }
+      .post-grid { padding-bottom: 76px; }
+      /* 移动端导航：汉堡菜单接管 */
+      .nav-links, .nav-cta { display: none; }
+      .nav-burger { display: flex; }
+    }
+    @media (max-width: 480px) {
+      .foot-cols { grid-template-columns: 1fr; gap: 20px; }
+      .foot-legal { flex-direction: column; }
+      .contact .btn-pill { font-size: 17px; padding: 12px 26px; }
+      .kpi b { font-size: 24px; }
+    }
+    /* 手机横屏：高度受限时压缩纵向留白，保持内容可见 */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hero { padding: 72px 0 48px; }
+      .hero-visual { margin-top: 40px; grid-template-columns: 1.2fr 1fr; }
+      .bars { height: 100px; }
+      .section, .works, .contact { padding: 64px 0; }
+      .detail-hero, .page-head, .article-hero { padding: 56px 0 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .bars i { animation: none; }
+      .hero .eyebrow, .hero h1, .hero .subhead, .hero .desc, .hero-actions { animation: none; }
+      .fade { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#top">跳到主要内容</a>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#/" data-nav>王宇涵</a>
+      <ul class="nav-links">
+        <li><a href="#/" data-scroll="about" data-nav>关于</a></li>
+        <li><a href="#/" data-scroll="works" data-nav>作品</a></li>
+        <li><a href="#/writing" data-nav>文章</a></li>
+        <li><a href="#/" data-scroll="contact" data-nav>联系</a></li>
+      </ul>
+      <a class="nav-cta" href="#/" data-scroll="contact" data-nav>与我合作</a>
+      <button class="nav-burger" id="navBurger" aria-label="打开菜单" aria-expanded="false"><i></i><i></i><i></i></button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#/" data-scroll="about">关于</a>
+    <a href="#/" data-scroll="works">作品</a>
+    <a href="#/writing">文章</a>
+    <a href="#/" data-scroll="contact">联系</a>
+    <a href="#/" data-scroll="contact">与我合作</a>
+  </div>
+
+  <main>
+    <!-- ============ 首页视图 ============ -->
+    <div id="view-home">
+
+      <div class="ribbon">我正在寻找新的机会 —— 数据研发 / 数据产品方向。<a href="#/" data-scroll="contact">与我联系 ›</a></div>
+
+      <header class="hero" id="top">
+        <div class="wrap-wide">
+          <span class="eyebrow">数据研发工程师 · 数据产品 Builder</span>
+          <h1 class="headline">用数据，<br>构建想法。</h1>
+          <p class="subhead">认真，且热爱创造。</p>
+          <p class="desc">
+            我是王宇涵，专注电商广告领域的数据研发。
+            把模糊的业务问题变成可靠的数据产品——克制、精确、值得信任。
+          </p>
+          <div class="hero-actions">
+            <a class="btn-pill" href="#/" data-scroll="works">查看精选作品</a>
+            <a class="link-more" href="#/writing">阅读我的文章</a>
+          </div>
+          <div class="hero-visual fade">
+            <div>
+              <p class="panel-title">Weekly Delivery · 项目交付节奏</p>
+              <div class="bars" aria-hidden="true">
+                <i style="height:38%"></i><i style="height:56%"></i><i style="height:44%"></i>
+                <i style="height:72%"></i><i style="height:63%"></i><i style="height:88%"></i>
+                <i style="height:79%"></i><i style="height:100%"></i>
+              </div>
+            </div>
+            <div class="kpi-stack">
+              <p class="panel-title">At a Glance · 一览</p>
+              <div class="kpi"><b>30+</b><span>交付数据项目</span></div>
+              <div class="kpi"><b>5 年</b><span>数据研发经验</span></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="tiles-section">
+        <div class="wrap-wide">
+          <div class="tiles">
+            <div class="tile tile-dark fade">
+              <h3>数据研发。</h3>
+              <p>从数仓建模到实时链路，为业务提供分钟级、可信赖的数据底座。</p>
+              <a class="link-more" href="#/work/3">了解更多</a>
+              <div class="tile-visual"><div class="ring" aria-hidden="true"></div></div>
+            </div>
+            <div class="tile fade">
+              <h3>AI 数据应用。</h3>
+              <p>用大模型重塑取数与诊断的体验，让数据像对话一样自然流动。</p>
+              <a class="link-more" href="#/work/1">了解更多</a>
+              <div class="tile-visual"><div class="orb" aria-hidden="true"></div></div>
+            </div>
+            <div class="tile fade">
+              <h3>实时计算。</h3>
+              <p>Flink 驱动的实时指标体系，让每一次投放决策都有最新的数据。</p>
+              <a class="link-more" href="#/work/2">了解更多</a>
+              <div class="tile-visual">
+                <div class="code-panel" aria-hidden="true">
+                  <span class="c">-- 实时消耗口径</span><br>
+                  <span class="k">SELECT</span> hour, <span class="k">SUM</span>(cost)<br>
+                  <span class="k">FROM</span> rt_ad_metrics<br>
+                  <span class="k">WHERE</span> dt = <span class="s">'today'</span><br>
+                  <span class="k">GROUP BY</span> hour;
+                </div>
+              </div>
+            </div>
+            <div class="tile fade">
+              <h3>写作与分享。</h3>
+              <p>记录技术实践与思考，把踩过的坑写成别人的路标。</p>
+              <a class="link-more" href="#/writing">了解更多</a>
+              <div class="tile-visual">
+                <div class="stack-cards" aria-hidden="true"><i></i><i></i><i><b>当 LLM 遇见数仓</b><span></span><span></span><span></span></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="about">
+        <div class="wrap">
+          <div class="about-grid">
+            <div class="fade">
+              <span class="eyebrow">关于我</span>
+              <h2 class="subhead" style="font-size: clamp(32px,4.5vw,48px); margin-top: 14px;">在数据与业务的<br>交叉点，做真正<br>被使用的东西。</h2>
+              <p class="desc">
+                过去几年，我在快手商业化数据团队负责电商广告数据体系的建设——
+                从离线数仓建模、实时数据管线，到面向业务的诊断工具与智能取数产品。
+                我享受把模糊的业务问题翻译成清晰的数据方案，再用工程把它变成可靠的日常。
+              </p>
+              <p class="desc" style="font-size: 17px;">
+                工作之外，我写技术文章、做开源小工具，也对产品设计与可视化充满热情。
+                这个网站，就是我用代码亲手搭建的一件"作品"。
+              </p>
+            </div>
+            <div class="stats-apple fade">
+              <div class="stat-apple"><b>5+</b><span>年数据研发经验</span></div>
+              <div class="stat-apple"><b>30+</b><span>交付数据项目</span></div>
+              <div class="stat-apple"><b>20+</b><span>技术文章</span></div>
+              <div class="stat-apple"><b>10+</b><span>团队技术分享</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="works" id="works">
+        <div class="wrap-wide">
+          <div class="works-head fade">
+            <span class="eyebrow">精选作品</span>
+            <h2>为真实问题，<br><span class="grad-text">写真实的代码。</span></h2>
+            <p>2022 — 2026 · 点击卡片查看项目详情</p>
+          </div>
+          <div class="work-cards">
+            <a class="work-card fade" href="#/work/1">
+              <div class="work-visual wv-1" aria-hidden="true"></div>
+              <p class="num">01 · Data Agent</p>
+              <h3>广告数据智能诊断助手</h3>
+              <p>基于 LLM 的对话式诊断产品，输入广告主 ID 即可完成消耗异动拆解与成本归因，诊断耗时从小时级降到分钟级。</p>
+              <div class="tags"><span>LLM Agent</span><span>Hive SQL</span><span>自动化报告</span></div>
+            </a>
+            <a class="work-card fade" href="#/work/2">
+              <div class="work-visual wv-2" aria-hidden="true"></div>
+              <p class="num">02 · Data Platform</p>
+              <h3>电商广告实时指标体系</h3>
+              <p>从 0 到 1 搭建投放效果实时链路，分钟级更新消耗、成本率与 ROI，支撑业务实时盯盘与异常预警。</p>
+              <div class="tags"><span>Flink</span><span>ClickHouse</span><span>SLA 保障</span></div>
+            </a>
+            <a class="work-card fade" href="#/work/3">
+              <div class="work-visual wv-3" aria-hidden="true"></div>
+              <p class="num">03 · Data Warehouse</p>
+              <h3>商业化数仓分层重构</h3>
+              <p>主导电商广告域数仓分层治理，统一 40+ 核心指标口径，存储与计算成本下降约三成。</p>
+              <div class="tags"><span>维度建模</span><span>成本治理</span><span>口径统一</span></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="writing">
+        <div class="wrap">
+          <div class="writing-head fade">
+            <h2>最新文章。</h2>
+            <a class="link-more" href="#/writing">查看全部</a>
+          </div>
+
+          <!--__LATEST_START__-->
+          <a class="post fade" href="#/post/llm-meets-dw">
+            <time datetime="2026-12-08">2026.12.08</time>
+            <div>
+              <h4>当 LLM 遇见数仓：我把取数这件事重新做了一遍</h4>
+              <p>从 Text2SQL 到 Agent 工作流，一次数据产品形态的实验复盘。</p>
+            </div>
+            <span class="chevron">›</span>
+          </a>
+          <a class="post fade" href="#/post/flink-stability">
+            <time datetime="2026-10-21">2026.10.21</time>
+            <div>
+              <h4>Flink 实时链路的稳定性实践：反压、快照与告警</h4>
+              <p>三次线上故障换来的实时任务运维 checklist。</p>
+            </div>
+            <span class="chevron">›</span>
+          </a>
+          <a class="post fade" href="#/post/dataviz-lesson">
+            <time datetime="2026-08-03">2026.08.03</time>
+            <div>
+              <h4>写给数据人的可视化入门：让图表自己说话</h4>
+              <p>从苹果发布会的幻灯片里，我学到的三件事。</p>
+            </div>
+            <span class="chevron">›</span>
+          </a>
+          <!--__LATEST_END__-->
+        </div>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="wrap fade">
+          <h2>有想法？<br>让我们一起把它做出来。</h2>
+          <p class="desc">无论是工作机会、项目合作，还是单纯想聊聊数据与设计，都欢迎来信。</p>
+          <a class="btn-pill" href="mailto:hi@wangyuhan.dev">hi@wangyuhan.dev</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ 动态页视图 ============ -->
+    <div id="view-page" hidden></div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-cols">
+        <div>
+          <b>站点导航</b>
+          <a href="#/" data-scroll="about" data-nav>关于我</a>
+          <a href="#/" data-scroll="works" data-nav>精选作品</a>
+          <a href="#/writing" data-nav>全部文章</a>
+        </div>
+        <div>
+          <b>社交</b>
+          <a href="#/" data-scroll="contact" data-nav>GitHub</a>
+          <a href="#/" data-scroll="contact" data-nav>掘金</a>
+          <a href="#/" data-scroll="contact" data-nav>知乎</a>
+        </div>
+        <div>
+          <b>联系</b>
+          <a href="mailto:hi@wangyuhan.dev">hi@wangyuhan.dev</a>
+          <a href="#/" data-scroll="contact" data-nav>微信：wangyuhan</a>
+        </div>
+      </div>
+      <div class="foot-legal">
+        <span>Copyright © <span id="year">2026</span> 王宇涵. 保留所有权利。</span>
+        <span class="links">
+          <a href="#/" data-nav>隐私政策</a>
+          <a href="#/" data-nav>网站地图</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  /* ================= 数据层 ================= */
+  var WORKS = {
+    '1': {
+      cat: 'Data Agent · LLM 应用',
+      title: '广告数据智能诊断助手',
+      sub: '让数据诊断，像对话一样自然。',
+      desc: '基于大语言模型的对话式数据诊断产品。输入一个广告主 ID，系统自动完成消耗异动拆解、成本归因与链路诊断，并输出可读的 HTML 报告。',
+      year: '2025 — 2026', role: '产品设计与核心开发', stack: 'LLM Agent · Hive SQL · 自动化报告',
+      dvClass: 'dv-1', bigNum: '10x', bigLabel: 'EFFICIENCY',
+      impact: [['10x', '诊断效率提升'], ['分钟级', '报告产出时间'], ['500+', '累计诊断次数']],
+      features: [
+        { t: '对话式诊断。', d: '把"帮我看看这个客户为什么掉量"这样的自然语言，翻译成可执行的数据查询链路。业务同学不再需要理解表结构，只需要提出问题。', glyph: '"', fv: 'fv-grad-1' },
+        { t: '自动化归因链路。', d: '从消耗拆解、客户操作、加速探索到 PCOC 分析，六大数据模块并发执行，自动串联成一条完整的归因证据链。', glyph: '→', fv: 'fv-dark' },
+        { t: '报告即产品。', d: '诊断结果不是一堆数字，而是一份排版精良、可以直接转发给客户的可视化报告——数据产品也应该有好的设计。', glyph: '¶', fv: 'fv-grad-2' }
+      ],
+      specs: [
+        ['项目周期', '2025 年 3 月 — 至今'], ['我的角色', '产品设计与核心开发'],
+        ['核心技术', 'LLM Agent 编排、Hive SQL、ECharts 可视化'], ['服务对象', '电商广告运营与客户服务团队'],
+        ['开源产出', '诊断框架已沉淀为团队通用工具']
+      ]
+    },
+    '2': {
+      cat: 'Data Platform · 实时计算',
+      title: '电商广告实时指标体系',
+      sub: '让每一次决策，都有最新的数据。',
+      desc: '从 0 到 1 搭建投放效果实时链路：Flink 消费埋点与交易流，分钟级更新消耗、成本率与 ROI 核心指标，支撑业务侧的实时盯盘与异常预警决策。',
+      year: '2024', role: '链路架构与开发', stack: 'Flink · ClickHouse · SLA 保障',
+      dvClass: 'dv-2', bigNum: '1min', bigLabel: 'FRESHNESS',
+      impact: [['1 分钟', '指标更新延迟'], ['99.9%', '链路可用性'], ['3 条', '核心实时链路']],
+      features: [
+        { t: '分钟级新鲜度。', d: '把投放效果数据的更新频率从天级推进到分钟级，业务在调整出价与预算时，看到的是"现在"而不是"昨天"。', glyph: '60s', fv: 'fv-grad-1' },
+        { t: '稳定压倒一切。', d: '反压治理、快照调优、全链路告警——三次线上故障换来了一套实时任务运维 checklist，链路可用性达到 99.9%。', glyph: '99.9', fv: 'fv-dark' },
+        { t: '为盯盘而生。', d: '与业务共建指标口径与看板形态，让实时数据真正进入运营的日常工作流，而不是躺在存储里。', glyph: '▲', fv: 'fv-grad-2' }
+      ],
+      specs: [
+        ['项目周期', '2024 年上半年'], ['我的角色', '实时链路架构与核心开发'],
+        ['核心链路', '消耗流、成本率流、转化回流'], ['技术栈', 'Flink、ClickHouse、天工调度'],
+        ['业务价值', '支撑大促期间分钟级盯盘决策']
+      ]
+    },
+    '3': {
+      cat: 'Data Warehouse · 数仓治理',
+      title: '商业化数仓分层重构',
+      sub: '好的数仓，是治理出来的。',
+      desc: '主导电商广告域数仓的分层治理与公共层沉淀：统一 40+ 核心指标口径，下线冗余任务，整体存储与计算成本下降约三成，查询性能显著提升。',
+      year: '2022 — 2023', role: '治理方案主导', stack: '维度建模 · 成本治理 · 口径统一',
+      dvClass: 'dv-3', bigNum: '-30%', bigLabel: 'COST DOWN',
+      impact: [['40+', '统一口径指标'], ['-30%', '存储与计算成本'], ['2 倍', '核心查询提速']],
+      features: [
+        { t: '口径先行。', d: '先和业务对齐 40+ 核心指标的定义，再动手改表——口径不一致的治理，只是在制造新的不一致。', glyph: '=', fv: 'fv-grad-1' },
+        { t: '分层即秩序。', d: '重新划分 DWD / DWS / ADS 职责边界，把重复计算沉淀为公共层，让下游"能复用就不重算"。', glyph: '≡', fv: 'fv-dark' },
+        { t: '成本可量化。', d: '每一次下线与合并都用存储账单和查询耗时来验证——治理的收益，必须是可以被数字证明的。', glyph: '¥', fv: 'fv-grad-2' }
+      ],
+      specs: [
+        ['项目周期', '2022 年 — 2023 年'], ['我的角色', '治理方案设计与推进'],
+        ['治理范围', '电商广告域 200+ 任务'], ['方法', '维度建模、血缘分析、成本核算'],
+        ['成果', '入选团队年度最佳数据治理案例']
+      ]
+    }
+  };
+
+  /*__POSTS_START__*/
+  var POSTS = [];
+  /*__POSTS_END__*/
+
+  /* ================= 工具函数 ================= */
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function initFades() {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fades = Array.prototype.slice.call(document.querySelectorAll('.fade'));
+    var vh = window.innerHeight;
+    var rest = [];
+    // 首屏内的内容立即显示，避免渐入动画造成"空白等待"
+    fades.forEach(function(el) {
+      if (el.classList.contains('in-view')) return;
+      var rect = el.getBoundingClientRect();
+      if (reduced || rect.top < vh * 0.92) {
+        el.style.transition = 'none';
+        el.classList.add('in-view');
+      } else {
+        rest.push(el);
+      }
+    });
+    if (!rest.length || !('IntersectionObserver' in window)) {
+      rest.forEach(function(el) { el.classList.add('in-view'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    rest.forEach(function(el) { io.observe(el); });
+  }
+
+  /* ================= 页面渲染 ================= */
+  function renderWork(id) {
+    var w = WORKS[id];
+    if (!w) return renderWriting();
+    var others = Object.keys(WORKS).filter(function(k) { return k !== id; });
+    var html = '';
+    html += '<div class="subnav has-links"><div class="subnav-inner"><a class="link-back" href="#/" data-scroll="works">精选作品</a>';
+    html += '<div class="subnav-center"><div class="subnav-links">';
+    html += '<a href="#overview" data-anchor="#overview">概览</a>';
+    html += '<a href="#features" data-anchor="#features">亮点</a>';
+    html += '<a href="#specs" data-anchor="#specs">项目信息</a>';
+    html += '</div><span class="subnav-title">' + esc(w.title) + '</span></div>';
+    html += '<a class="btn-pill" href="mailto:hi@wangyuhan.dev">交流这个项目</a></div></div>';
+    html += '<header class="detail-hero" id="overview"><div class="wrap">';
+    html += '<span class="eyebrow">' + esc(w.cat) + '</span>';
+    html += '<h1>' + esc(w.title) + '</h1>';
+    html += '<p class="subhead">' + esc(w.sub) + '</p>';
+    html += '<p class="desc">' + esc(w.desc) + '</p>';
+    html += '<div class="meta-row"><span class="meta-chip">' + esc(w.year) + '</span><span class="meta-chip">' + esc(w.role) + '</span><span class="meta-chip">' + esc(w.stack) + '</span></div>';
+    html += '</div></header>';
+    html += '<div class="wrap fade"><div class="detail-visual ' + w.dvClass + '"><div class="big-num">' + esc(w.bigNum) + '<small>' + esc(w.bigLabel) + '</small></div></div></div>';
+    html += '<div class="wrap"><div class="impact fade">';
+    w.impact.forEach(function(it) {
+      html += '<div class="impact-card"><b>' + esc(it[0]) + '</b><span>' + esc(it[1]) + '</span></div>';
+    });
+    html += '</div></div>';
+    html += '<section class="feature-rows" id="features">';
+    w.features.forEach(function(f, i) {
+      var flip = i % 2 === 1;
+      html += '<div class="wrap"><div class="feature-row fade">';
+      if (flip) {
+        html += '<div class="feature-visual ' + f.fv + '" aria-hidden="true"><span class="glyph">' + esc(f.glyph) + '</span></div>';
+        html += '<div><h2 style="font-size: clamp(28px,4vw,44px);">' + esc(f.t) + '</h2><p class="desc">' + esc(f.d) + '</p></div>';
+      } else {
+        html += '<div><h2 style="font-size: clamp(28px,4vw,44px);">' + esc(f.t) + '</h2><p class="desc">' + esc(f.d) + '</p></div>';
+        html += '<div class="feature-visual ' + f.fv + '" aria-hidden="true"><span class="glyph">' + esc(f.glyph) + '</span></div>';
+      }
+      html += '</div></div>';
+    });
+    html += '</section>';
+    html += '<section class="section section-alt" id="specs"><div class="wrap fade">';
+    html += '<h2 style="font-size: clamp(28px,4vw,40px);">项目信息。</h2>';
+    html += '<table class="spec-table">';
+    w.specs.forEach(function(row) {
+      html += '<tr><th>' + esc(row[0]) + '</th><td>' + esc(row[1]) + '</td></tr>';
+    });
+    html += '</table></div></section>';
+    html += '<section class="more-works"><div class="wrap-wide"><h2>继续探索。</h2><div class="work-cards">';
+    others.forEach(function(k, i) {
+      var o = WORKS[k];
+      html += '<a class="work-card fade" href="#/work/' + k + '">';
+      html += '<div class="work-visual wv-' + (Number(k)) + '" aria-hidden="true"></div>';
+      html += '<p class="num">0' + (i + 1) + ' · ' + esc(o.cat.split('·')[0].trim()) + '</p>';
+      html += '<h3>' + esc(o.title) + '</h3><p>' + esc(o.sub) + '</p></a>';
+    });
+    html += '</div></div></section>';
+    return html;
+  }
+
+  function renderWriting() {
+    var html = '';
+    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/">返回首页</a><span class="subnav-title">全部文章</span><a class="btn-pill" href="mailto:hi@wangyuhan.dev">订阅更新</a></div></div>';
+    html += '<header class="page-head"><span class="eyebrow">Writing</span><h1>全部文章。</h1><p class="desc">关于数据工程、AI 应用与产品设计的技术写作与思考。</p></header>';
+    html += '<div class="wrap-wide"><div class="post-grid fade">';
+    POSTS.forEach(function(p) {
+      html += '<a class="post-card" href="#/post/' + p.id + '">';
+      html += '<div class="post-cover ' + p.cover + '" aria-hidden="true"></div>';
+      html += '<div class="post-card-body"><time>' + p.date + ' · ' + p.read + '</time>';
+      html += '<h3>' + esc(p.title) + '</h3><p>' + esc(p.sub) + '</p>';
+      html += '<span class="cat">' + esc(p.cat) + ' ›</span></div></a>';
+    });
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderPost(id) {
+    var p = POSTS.find(function(x) { return x.id === id; });
+    if (!p) return renderWriting();
+    var idx = POSTS.indexOf(p);
+    var related = [POSTS[(idx + 1) % POSTS.length], POSTS[(idx + 2) % POSTS.length]];
+    var html = '';
+    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/writing">全部文章</a><span class="subnav-title">' + esc(p.cat) + '</span><a class="btn-pill" href="mailto:hi@wangyuhan.dev">与我讨论</a></div></div>';
+    html += '<header class="article-hero"><div class="wrap">';
+    html += '<span class="cat">' + esc(p.cat) + '</span>';
+    html += '<h1>' + esc(p.title) + '</h1>';
+    html += '<p class="desc">' + esc(p.sub) + '</p>';
+    html += '<time>' + p.date + ' · 阅读 ' + p.read + '</time>';
+    html += '</div></header>';
+    html += '<div class="wrap fade"><div class="article-cover ' + p.cover + '" aria-hidden="true"></div></div>';
+    html += '<div class="wrap"><article class="article-body fade">';
+    p.body.forEach(function(block) {
+      if (block[0] === 'h2') html += '<h2>' + esc(block[1]) + '</h2>';
+      else if (block[0] === 'p') html += '<p>' + esc(block[1]) + '</p>';
+      else if (block[0] === 'quote') html += '<blockquote>' + esc(block[1]) + '</blockquote>';
+      else if (block[0] === 'html') html += block[1];
+    });
+    html += '<div class="author-card"><div class="avatar">王</div><div><b>王宇涵</b><span>数据研发工程师 · 专注电商广告数据与 AI 应用</span></div></div>';
+    html += '</article></div>';
+    html += '<section class="related"><div class="wrap-wide"><h2>继续阅读。</h2><div class="related-grid">';
+    related.forEach(function(r) {
+      html += '<a class="related-card fade" href="#/post/' + r.id + '"><time>' + r.date + ' · ' + r.cat + '</time><h3>' + esc(r.title) + '</h3></a>';
+    });
+    html += '</div></div></section>';
+    return html;
+  }
+
+  function render404() {
+    var html = '';
+    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/">返回首页</a><span class="subnav-title">页面未找到</span><span></span></div></div>';
+    html += '<section class="notfound"><div class="wrap fade">';
+    html += '<span class="num" aria-hidden="true">404</span>';
+    html += '<h1>找不到这个页面。</h1>';
+    html += '<p class="desc">你访问的页面可能已被移动或删除。回到首页，继续看看我的作品与文章吧。</p>';
+    html += '<a class="btn-pill" href="#/">返回首页</a>';
+    html += '</div></section>';
+    return html;
+  }
+
+  /* ================= 路由 ================= */
+  var viewHome = document.getElementById('view-home');
+  var viewPage = document.getElementById('view-page');
+  var pendingScroll = null;
+
+  function applyRoute(hash) {
+    var hash = hash || '';
+    var m;
+    if (!hash || hash === '#/' || hash === '#' || hash.indexOf('#/') !== 0) {
+      viewPage.hidden = true;
+      viewHome.hidden = false;
+      document.title = '王宇涵 · 数据研发工程师';
+      if (pendingScroll) {
+        var target = document.getElementById(pendingScroll);
+        pendingScroll = null;
+        if (target) requestAnimationFrame(function() { target.scrollIntoView({ behavior: 'smooth' }); });
+      }
+      initFades();
+      return;
+    }
+    var path = hash.slice(2);
+    var html = '';
+    if (path === 'writing') {
+      html = renderWriting();
+      document.title = '全部文章 · 王宇涵';
+    } else if ((m = path.match(/^work\/(\d+)$/))) {
+      html = renderWork(m[1]);
+      document.title = (WORKS[m[1]] ? WORKS[m[1]].title : '项目') + ' · 王宇涵';
+    } else if ((m = path.match(/^post\/([\w-]+)$/))) {
+      html = renderPost(m[1]);
+      var pp = POSTS.find(function(x) { return x.id === m[1]; });
+      document.title = (pp ? pp.title : '文章') + ' · 王宇涵';
+    } else {
+      html = render404();
+      document.title = '页面未找到 · 王宇涵';
+    }
+    viewHome.hidden = true;
+    viewPage.innerHTML = html;
+    viewPage.hidden = false;
+    window.scrollTo(0, 0);
+    initFades();
+    initSpy();
+  }
+
+  /* 项目详情页滚动锚点高亮（Scrollspy） */
+  function initSpy() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.subnav-links a[data-anchor]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var sections = links
+      .map(function(l) { return document.querySelector(l.getAttribute('data-anchor')); })
+      .filter(Boolean);
+    var spy = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function(l) {
+          l.classList.toggle('active', l.getAttribute('data-anchor') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-70px 0px -55% 0px' });
+    sections.forEach(function(s) { spy.observe(s); });
+  }
+
+  /* 站内导航：纯 JS 切换视图，不触发浏览器默认跳转（避免预览环境劫持锚点导航） */
+  function navigate(hash) {
+    try { history.replaceState(null, '', hash); } catch (e) { /* 沙箱环境可能禁用，忽略 */ }
+    applyRoute(hash);
+  }
+
+  window.addEventListener('hashchange', function() { applyRoute(location.hash); });
+
+  /* 统一点击拦截：所有站内链接（#/ 开头）与首页锚点（data-scroll）都走内部路由 */
+  document.addEventListener('click', function(event) {
+    var link = event.target && event.target.closest && event.target.closest('a');
+    if (!link) return;
+    var scrollId = link.getAttribute('data-scroll');
+    var anchorSel = link.getAttribute('data-anchor');
+    var href = link.getAttribute('href') || '';
+    /* 详情页内章节锚点：仅滚动，不切换路由 */
+    if (anchorSel) {
+      event.preventDefault();
+      event.stopPropagation();
+      var section = document.querySelector(anchorSel);
+      if (section) section.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (scrollId) {
+      event.preventDefault();
+      event.stopPropagation();
+      document.body.classList.remove('nav-open');
+      if (!viewHome.hidden) {
+        var target = document.getElementById(scrollId);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        pendingScroll = scrollId;
+        navigate('#/');
+      }
+      return;
+    }
+    if (href.charAt(0) === '#') {
+      event.preventDefault();
+      event.stopPropagation();
+      document.body.classList.remove('nav-open');
+      navigate(href);
+    }
+  }, true);
+
+  /* 移动端汉堡菜单开合 */
+  document.getElementById('navBurger').addEventListener('click', function() {
+    var open = document.body.classList.toggle('nav-open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+  applyRoute(location.hash);
+  </script>
+</body>
+</html>
