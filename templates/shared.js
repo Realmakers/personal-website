@@ -18,6 +18,17 @@ window.BLOG_CONFIG = {
   stats: {
     provider: 'local',
     endpoint: ''
+  },
+
+  /* 文章与作品页的评论区。GitHub Pages 不能存储访客提交的内容，所以需要一个外部存储：
+   *   ''        —— 关闭评论区（默认，页面上不显示）
+   *   'custom'  —— 自托管接口，支持匿名评论，接口约定见 extras/stats-worker.js（与统计共用一个服务）
+   *   'giscus'  —— 基于 GitHub Discussions，无需部署，但评论者需要登录 GitHub；
+   *                到 https://giscus.app 生成 repoId / categoryId 填到下面 */
+  comments: {
+    provider: '',
+    endpoint: '',
+    giscus: { repo: 'Realmakers/personal-website', repoId: '', categoryId: '' }
   }
 };
 
@@ -219,3 +230,76 @@ window.BlogAuth = {
     }
   }
 };
+
+/* ------------------------------------------------------------
+ * 评论客户端
+ *   BlogComments.enabled          -> 是否显示评论区
+ *   BlogComments.provider         -> 'custom' | 'giscus'
+ *   BlogComments.list(id)         -> Promise<[{cid, name, text, time}]>
+ *   BlogComments.add(id, {name, text, hp}) -> Promise<评论对象 | null>（hp 为蜜罐字段，必须为空）
+ *   BlogComments.remove(id, cid)  -> Promise<boolean>，需要 BlogComments.adminKey
+ *   BlogComments.listAll()        -> Promise<[{id, cid, name, text, time}]>，需要 adminKey
+ * ------------------------------------------------------------ */
+window.BlogComments = (function () {
+  'use strict';
+  var cfg = (window.BLOG_CONFIG && window.BLOG_CONFIG.comments) || {};
+  /* 以下三个值在读取时才计算，方便在运行时调整配置 */
+  function provider() { return cfg.provider || ''; }
+  function endpoint() { return cfg.endpoint || ((window.BLOG_CONFIG.stats && window.BLOG_CONFIG.stats.endpoint) || ''); }
+  var KEY = 'blog:admin:key';
+
+  function adminKey() {
+    try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; }
+  }
+  function json(url, init) {
+    var options = { method: (init && init.method) || 'GET', headers: Object.assign({ 'Content-Type': 'application/json' }, (init && init.headers) || {}) };
+    if (init && init.body) options.body = init.body;
+    return fetch(url, options).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+  function normalize(c) {
+    return { cid: String(c.cid || ''), name: String(c.name || '访客'), text: String(c.text || ''), time: Number(c.time) || 0, id: c.id ? String(c.id) : undefined };
+  }
+
+  var custom = {
+    list: function (id) {
+      return json(endpoint() + '/comments?id=' + encodeURIComponent(id)).then(function (r) {
+        return (r.comments || []).map(normalize);
+      });
+    },
+    listAll: function () {
+      return json(endpoint() + '/comments?all=1', { headers: { 'X-Admin-Key': adminKey() } }).then(function (r) {
+        return (r.comments || []).map(normalize);
+      });
+    },
+    add: function (id, data) {
+      return json(endpoint() + '/comments', { method: 'POST', body: JSON.stringify({ id: id, name: data.name, text: data.text, hp: data.hp || '' }) }).then(normalize);
+    },
+    remove: function (id, cid) {
+      return json(endpoint() + '/comments/' + encodeURIComponent(id) + '/' + encodeURIComponent(cid), { method: 'DELETE', headers: { 'X-Admin-Key': adminKey() } }).then(function () { return true; });
+    }
+  };
+
+  var api = {
+    giscus: cfg.giscus || {},
+    adminKey: adminKey,
+    setAdminKey: function (k) {
+      try { if (k) localStorage.setItem(KEY, k); else localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    },
+    list: function (id) { return custom.list(id); },
+    listAll: function () { return custom.listAll(); },
+    add: function (id, data) { return custom.add(id, data); },
+    remove: function (id, cid) { return custom.remove(id, cid); }
+  };
+  Object.defineProperty(api, 'provider', { get: provider });
+  Object.defineProperty(api, 'endpoint', { get: endpoint });
+  Object.defineProperty(api, 'enabled', {
+    get: function () {
+      if (provider() === 'giscus') return !!(cfg.giscus && cfg.giscus.repoId && cfg.giscus.categoryId);
+      return provider() === 'custom' && !!endpoint();
+    }
+  });
+  return api;
+})();

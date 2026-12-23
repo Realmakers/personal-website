@@ -246,12 +246,62 @@
     .contact h2 { font-size: clamp(36px, 6vw, 64px); line-height: 1.12; }
     .contact .desc { margin: 20px auto 0; max-width: 560px; }
     .contact .btn-pill { margin-top: 36px; font-size: 19px; padding: 14px 32px; }
+    .contact-mails { display: flex; justify-content: center; align-items: center; gap: 12px 14px; flex-wrap: wrap; margin-top: 36px; }
+    .contact-mails .btn-pill { margin-top: 0; }
+    .contact-mails .sep { color: var(--gray-light); font-size: 19px; }
+    @media (max-width: 640px) { .contact-mails .sep { display: none; } }
 
     footer { background: var(--bg-alt); color: var(--gray); font-size: 12px; padding: 40px 0 60px; border-top: 1px solid var(--line); }
     .foot-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
     .foot-cols b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 12px; font-size: 12px; }
     .foot-cols a { display: block; color: var(--gray); text-decoration: none; margin-bottom: 8px; }
     .foot-cols a:hover { color: var(--ink); }
+    .qr-row { display: flex; gap: 14px; }
+    .qr-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .qr-card img { display: block; width: 108px; height: 108px; border-radius: 14px; background: #fff; border: 1px solid var(--line); padding: 5px; }
+    .qr-card figcaption { font-size: 12px; color: var(--gray); }
+    /* 联系按钮的二维码弹出层 */
+    .subnav-inner button.btn-pill { border: 0; cursor: pointer; font-family: var(--font); }
+    .qr-pop {
+      position: fixed; z-index: 80; display: flex; gap: 14px; padding: 14px;
+      background: #fff; border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.18); animation: popIn .18s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .qr-pop .qr-card img { width: 118px; height: 118px; }
+    .qr-pop .qr-card figcaption { text-align: center; }
+    @media (max-width: 640px) {
+      .qr-pop { gap: 10px; padding: 10px; }
+      .qr-pop .qr-card img { width: 104px; height: 104px; }
+    }
+    /* 评论区 */
+    .comments { max-width: 680px; margin: 0 auto 40px; }
+    .comments-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+    .comments-head h2 { font-size: 26px; }
+    .comments-head span { color: var(--gray); font-size: 14px; }
+    .comment-form { background: var(--bg-alt); border-radius: 18px; padding: 16px; margin-bottom: 26px; }
+    .comment-form input[type=text], .comment-form textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 15px;
+      background: #fff; outline: none; resize: vertical; display: block;
+    }
+    .comment-form input[type=text] { margin-bottom: 10px; max-width: 260px; }
+    .comment-form textarea { min-height: 88px; line-height: 1.6; }
+    .comment-form input:focus, .comment-form textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,113,227,.15); }
+    .comment-form .hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }   /* 蜜罐字段，只有机器人会填 */
+    .comment-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .comment-form-foot .tip { font-size: 13px; color: var(--gray); }
+    .comment-form-foot .tip.err { color: #ff3b30; }
+    .comment-form .btn-pill { font-size: 14px; padding: 8px 20px; border: 0; cursor: pointer; font-family: var(--font); }
+    .comment-form .btn-pill:disabled { opacity: .5; cursor: not-allowed; }
+    .comment-list { display: flex; flex-direction: column; gap: 18px; }
+    .comment { display: flex; gap: 12px; }
+    .comment .avatar { width: 36px; height: 36px; font-size: 15px; }
+    .comment .c-body { flex: 1; min-width: 0; }
+    .comment .c-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray); }
+    .comment .c-meta b { color: var(--ink); font-size: 14px; }
+    .comment .c-meta .del { margin-left: auto; color: var(--gray-light); cursor: pointer; background: none; border: 0; font-size: 12px; padding: 2px 6px; }
+    .comment .c-meta .del:hover { color: #ff3b30; }
+    .comment .c-text { margin-top: 4px; font-size: 16px; line-height: 1.7; color: #333336; white-space: pre-wrap; word-break: break-word; }
+    .comment-empty, .comment-status { color: var(--gray); font-size: 14px; padding: 4px 0; }
     .foot-legal { padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .foot-legal .links { display: flex; gap: 16px; }
     .foot-legal a { color: var(--gray); text-decoration: none; }
@@ -773,7 +823,11 @@
         <div class="wrap fade">
           <h2>有想法？<br>让我们一起把它做出来。</h2>
           <p class="desc">无论是工作机会、项目合作，还是单纯想聊聊数据与设计，都欢迎来信。</p>
-          <a class="btn-pill" href="mailto:hi@wangyuhan.dev">hi@wangyuhan.dev</a>
+          <div class="contact-mails">
+            <a class="btn-pill" href="mailto:17745182605@163.com">17745182605@163.com</a>
+            <span class="sep">/</span>
+            <a class="btn-pill" href="mailto:wangyuhanlyq@gmail.com">wangyuhanlyq@gmail.com</a>
+          </div>
         </div>
       </section>
     </div>
@@ -799,8 +853,16 @@
         </div>
         <div>
           <b>联系</b>
-          <a href="mailto:hi@wangyuhan.dev">hi@wangyuhan.dev</a>
-          <a href="#/" data-scroll="contact" data-nav>微信：wangyuhan</a>
+          <div class="qr-row">
+            <figure class="qr-card">
+              <img src="images/wechat-qr.png" alt="微信二维码" width="108" height="108" loading="lazy">
+              <figcaption>微信</figcaption>
+            </figure>
+            <figure class="qr-card">
+              <img src="images/wechat-mp-qr.jpg" alt="微信公众号二维码" width="108" height="108" loading="lazy">
+              <figcaption>微信公众号</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
       <div class="foot-legal">
@@ -812,6 +874,17 @@
       </div>
     </div>
   </footer>
+
+  <div class="qr-pop" id="qrPop" hidden>
+    <figure class="qr-card">
+      <img src="images/wechat-qr.png" alt="微信二维码" width="118" height="118">
+      <figcaption>微信</figcaption>
+    </figure>
+    <figure class="qr-card">
+      <img src="images/wechat-mp-qr.jpg" alt="微信公众号二维码" width="118" height="118">
+      <figcaption>微信公众号</figcaption>
+    </figure>
+  </div>
 
   <script src="shared.js"></script>
   <script>
@@ -927,7 +1000,7 @@
     html += '<a href="#features" data-anchor="#features">亮点</a>';
     html += '<a href="#specs" data-anchor="#specs">项目信息</a>';
     html += '</div><span class="subnav-title">' + esc(w.title) + '</span></div>';
-    html += '<a class="btn-pill" href="mailto:hi@wangyuhan.dev">交流这个项目</a></div></div>';
+    html += '<button class="btn-pill" type="button" data-contact>交流这个项目</button></div></div>';
     html += '<header class="detail-hero" id="overview"><div class="wrap">';
     html += '<span class="eyebrow">' + esc(w.cat) + '</span>';
     html += '<h1>' + esc(w.title) + '</h1>';
@@ -962,6 +1035,7 @@
       html += '<tr><th>' + esc(row[0]) + '</th><td>' + esc(row[1]) + '</td></tr>';
     });
     html += '</table></div></section>';
+    html += '<div class="wrap">' + renderComments('work-' + id) + '</div>';
     html += '<section class="more-works"><div class="wrap-wide"><h2>继续探索。</h2><div class="work-cards">';
     others.forEach(function(k, i) {
       var o = WORKS[k];
@@ -976,7 +1050,7 @@
 
   function renderWriting() {
     var html = '';
-    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/">返回首页</a><span class="subnav-title">全部文章</span><a class="btn-pill" href="mailto:hi@wangyuhan.dev">订阅更新</a></div></div>';
+    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/">返回首页</a><span class="subnav-title">全部文章</span><button class="btn-pill" type="button" data-contact>订阅更新</button></div></div>';
     html += '<header class="page-head"><span class="eyebrow">Writing</span><h1>全部文章。</h1><p class="desc">关于数据工程、AI 应用与产品设计的技术写作与思考。</p></header>';
     html += '<div class="wrap-wide"><div class="post-grid fade">';
     POSTS.forEach(function(p) {
@@ -996,7 +1070,7 @@
     var idx = POSTS.indexOf(p);
     var related = [POSTS[(idx + 1) % POSTS.length], POSTS[(idx + 2) % POSTS.length]];
     var html = '';
-    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/writing">全部文章</a><span class="subnav-title">' + esc(p.cat) + '</span><a class="btn-pill" href="mailto:hi@wangyuhan.dev">与我讨论</a></div></div>';
+    html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/writing">全部文章</a><span class="subnav-title">' + esc(p.cat) + '</span><button class="btn-pill" type="button" data-contact>与我讨论</button></div></div>';
     html += '<header class="article-hero"><div class="wrap">';
     html += '<span class="cat">' + esc(p.cat) + '</span>';
     html += '<h1>' + esc(p.title) + '</h1>';
@@ -1024,6 +1098,7 @@
     html += '</div>';
     html += '<div class="author-card"><div class="avatar">王</div><div><b>王宇涵</b><span>数据研发工程师 · 专注电商广告数据与 AI 应用</span></div></div>';
     html += '</article></div>';
+    html += '<div class="wrap">' + renderComments(p.id) + '</div>';
     html += '<section class="related"><div class="wrap-wide"><h2>继续阅读。</h2><div class="related-grid">';
     related.forEach(function(r) {
       html += '<a class="related-card fade" href="#/post/' + r.id + '"><time>' + r.date + ' · ' + r.cat + '</time><h3>' + esc(r.title) + '</h3></a>';
@@ -1108,6 +1183,154 @@
     });
   }
 
+  /* ================= 联系二维码弹出层 ================= */
+  /* 「交流这个项目 / 订阅更新 / 与我讨论」点击后，在按钮下方弹出微信与公众号二维码 */
+  (function () {
+    var pop = document.getElementById('qrPop');
+    if (!pop) return;
+    function close() { pop.hidden = true; pop._btn = null; }
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-contact]');
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!pop.hidden && pop._btn === btn) { close(); return; }
+        var r = btn.getBoundingClientRect();
+        pop.hidden = false;
+        pop._btn = btn;
+        var w = pop.offsetWidth;
+        var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+        pop.style.left = left + 'px';
+        pop.style.top = (r.bottom + 10) + 'px';
+        return;
+      }
+      if (!pop.hidden && !(e.target.closest && e.target.closest('#qrPop'))) close();
+    }, true);
+    window.addEventListener('scroll', close, { passive: true });
+    window.addEventListener('resize', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    window.closeQrPop = close;
+  })();
+
+  /* ================= 评论区 ================= */
+  function renderComments(id) {
+    if (!window.BlogComments || !window.BlogComments.enabled) return '';
+    var html = '<section class="comments fade" id="comments" data-id="' + esc(id) + '">';
+    html += '<div class="comments-head"><h2>评论</h2><span id="commentCount"></span></div>';
+    if (window.BlogComments.provider === 'giscus') {
+      html += '<div id="giscusBox"></div></section>';
+      return html;
+    }
+    html += '<form class="comment-form" id="commentForm">'
+      + '<input type="text" name="nick" placeholder="昵称（可不填）" maxlength="30" autocomplete="nickname">'
+      + '<textarea name="text" placeholder="写下你的评论…" maxlength="1000" required></textarea>'
+      + '<input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
+      + '<div class="comment-form-foot"><span class="tip" id="commentTip"></span><button class="btn-pill" type="submit">发表评论</button></div>'
+      + '</form>';
+    html += '<div class="comment-list" id="commentList"><div class="comment-status">正在加载评论…</div></div>';
+    html += '</section>';
+    return html;
+  }
+
+  function initGiscus() {
+    var box = document.getElementById('giscusBox');
+    if (!box || box.dataset.bound) return;
+    box.dataset.bound = '1';
+    var g = window.BlogComments.giscus;
+    var id = document.getElementById('comments').getAttribute('data-id');
+    var s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-repo', g.repo || '');
+    s.setAttribute('data-repo-id', g.repoId || '');
+    s.setAttribute('data-category', g.category || 'Announcements');
+    s.setAttribute('data-category-id', g.categoryId || '');
+    s.setAttribute('data-mapping', 'specific');
+    s.setAttribute('data-term', 'page:' + id);
+    s.setAttribute('data-strict', '0');
+    s.setAttribute('data-reactions-enabled', '1');
+    s.setAttribute('data-emit-metadata', '0');
+    s.setAttribute('data-input-position', 'top');
+    s.setAttribute('data-theme', 'light');
+    s.setAttribute('data-lang', 'zh-CN');
+    s.setAttribute('data-loading', 'lazy');
+    box.appendChild(s);
+  }
+
+  function initComments() {
+    if (!window.BlogComments || !window.BlogComments.enabled) return;
+    var box = document.getElementById('comments');
+    if (!box || box.dataset.bound) return;
+    box.dataset.bound = '1';
+    var id = box.getAttribute('data-id');
+    if (window.BlogComments.provider === 'giscus') { initGiscus(); return; }
+
+    var list = document.getElementById('commentList');
+    var form = document.getElementById('commentForm');
+    var tip = document.getElementById('commentTip');
+    var COLORS = ['#0071e3', '#00c7be', '#f56300', '#5e5ce6', '#d1443c', '#1d1d1f'];
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function fmt(t) {
+      var d = new Date(t);
+      return d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function colorFor(name) {
+      var h = 0;
+      for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+      return COLORS[h % COLORS.length];
+    }
+    function load() {
+      return window.BlogComments.list(id).then(function (items) {
+        document.getElementById('commentCount').textContent = items.length ? items.length + ' 条' : '';
+        if (!items.length) {
+          list.innerHTML = '<div class="comment-empty">还没有评论，来说两句吧。</div>';
+          return;
+        }
+        var isAdmin = !!window.BlogComments.adminKey();
+        list.innerHTML = items.map(function (c) {
+          var initial = (c.name || '?').trim().charAt(0) || '?';
+          return '<div class="comment"><div class="avatar" style="background:' + colorFor(c.name) + '">' + esc(initial) + '</div>'
+            + '<div class="c-body"><div class="c-meta"><b>' + esc(c.name) + '</b><time>' + fmt(c.time) + '</time>'
+            + (isAdmin ? '<button class="del" type="button" data-del="' + esc(c.cid) + '">删除</button>' : '')
+            + '</div><div class="c-text">' + esc(c.text) + '</div></div></div>';
+        }).join('');
+      }).catch(function () {
+        list.innerHTML = '<div class="comment-status">评论暂时无法加载，请稍后再试。</div>';
+      });
+    }
+    load();
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = form.elements.text.value.trim();
+      if (!text) { tip.className = 'tip err'; tip.textContent = '先写点内容吧'; return; }
+      var btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      tip.className = 'tip';
+      tip.textContent = '正在发表…';
+      window.BlogComments.add(id, { name: form.elements.nick.value.trim(), text: text, hp: form.elements.hp.value }).then(function () {
+        form.elements.text.value = '';
+        tip.className = 'tip';
+        tip.textContent = '已发表';
+        setTimeout(function () { tip.textContent = ''; }, 2000);
+        return load();
+      }).catch(function (err) {
+        tip.className = 'tip err';
+        tip.textContent = /429|403/.test(err && err.message) ? '发言太频繁，请稍等一下再试' : '发表失败，请稍后再试';
+      }).then(function () { btn.disabled = false; });
+    });
+
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-del]');
+      if (!b || !confirm('删除这条评论？')) return;
+      window.BlogComments.remove(id, b.getAttribute('data-del')).then(load).catch(function () {
+        tip.className = 'tip err';
+        tip.textContent = '删除失败：需要正确的评论管理密钥';
+      });
+    });
+  }
+
   function render404() {
     var html = '';
     html += '<div class="subnav"><div class="subnav-inner"><a class="link-back" href="#/">返回首页</a><span class="subnav-title">页面未找到</span><span></span></div></div>';
@@ -1129,6 +1352,7 @@
     var hash = hash || '';
     var m;
     if (!hash || hash === '#/' || hash === '#' || hash.indexOf('#/') !== 0) {
+      if (window.closeQrPop) window.closeQrPop();
       viewPage.hidden = true;
       viewHome.hidden = false;
       document.title = '王宇涵 · 数据研发工程师';
@@ -1157,6 +1381,7 @@
       document.title = '页面未找到 · 王宇涵';
     }
     viewHome.hidden = true;
+    if (window.closeQrPop) window.closeQrPop();
     viewPage.innerHTML = html;
     viewPage.hidden = false;
     window.scrollTo(0, 0);
@@ -1165,6 +1390,7 @@
     fillPageViews();
     var actions = document.getElementById('articleActions');
     if (actions) initArticleActions(actions.getAttribute('data-id'));
+    initComments();
   }
 
   /* 项目详情页滚动锚点高亮（Scrollspy） */

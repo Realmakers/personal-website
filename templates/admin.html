@@ -103,6 +103,18 @@
     td.c-ops { white-space: nowrap; text-align: right; }
     .empty { text-align: center; padding: 70px 20px; color: var(--gray); }
     .empty b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+    /* 评论管理 */
+    .cm-card { margin-top: 18px; padding: 20px 22px; }
+    .cm-card h3 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .cm-card .hint { font-size: 12px; color: var(--gray); margin: 6px 0 14px; }
+    .cm-card .hint a { margin-left: 6px; }
+    .cm-item { padding: 12px 0; border-top: 1px solid var(--line); }
+    .cm-item .c-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--gray); }
+    .cm-item .c-meta b { color: var(--ink); font-size: 14px; }
+    .cm-item .c-meta .where { background: #eef4ff; color: var(--blue); padding: 1px 8px; border-radius: 999px; font-size: 12px; }
+    .cm-item .c-meta button { margin-left: auto; }
+    .cm-item .c-text { margin-top: 6px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    .cm-item .c-text.mine { color: var(--red); }
     .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 8px; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -298,6 +310,12 @@
           <tbody id="postRows"><tr><td colspan="8"><div class="empty"><span class="loading"></span>正在读取仓库…</div></td></tr></tbody>
         </table>
       </div>
+      <div class="card cm-card" id="commentsCard" hidden>
+        <h3>评论管理 <span class="pill" id="cmCount">0 条</span></h3>
+        <div class="hint">访客在文章和作品下发表的评论会显示在这里。<a href="#" id="cmKeyLink">设置 / 修改评论管理密钥</a></div>
+        <div id="cmList"><div class="comment-status">点击「刷新评论」加载</div></div>
+        <div style="margin-top:14px;"><button class="btn ghost sm" id="btnComments">刷新评论</button></div>
+      </div>
     </div>
   </div>
 
@@ -449,6 +467,11 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
     function fmtDate(iso) { return iso ? iso.replace(/-/g, '.') : ''; }
+    function fmtTime(ms) {
+      var d = new Date(Number(ms) || 0);
+      function p(n) { return String(n).padStart(2, '0'); }
+      return fmtDate(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
     function base64encode(str) {
       var bytes = new TextEncoder().encode(str), bin = '';
       for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -677,7 +700,54 @@
       $('#statsNote').textContent = '已登录：' + (state.me && state.me.login) + ' · 仓库 ' + CFG.owner + '/' + CFG.repo;
       refreshPosts();
       checkDeployStatus();
+      initCommentsPanel();
     }
+
+    /* ================= 评论管理 ================= */
+    function initCommentsPanel() {
+      var card = $('#commentsCard');
+      if (!window.BlogComments || !window.BlogComments.enabled) { card.hidden = true; return; }
+      card.hidden = false;
+      $('#btnComments').addEventListener('click', loadComments);
+      $('#cmKeyLink').addEventListener('click', function (e) { e.preventDefault(); if (askAdminKey()) loadComments(); });
+      loadComments();
+    }
+    function askAdminKey() {
+      var k = prompt('输入站点接口的 ADMIN_KEY（只保存在此浏览器）：', window.BlogComments.adminKey());
+      if (k === null) return false;
+      window.BlogComments.setAdminKey(k.trim());
+      return true;
+    }
+    function loadComments() {
+      $('#cmList').innerHTML = '<div class="comment-status"><span class="loading"></span>正在加载评论…</div>';
+      window.BlogComments.listAll().then(function (items) {
+        $('#cmCount').textContent = items.length + ' 条';
+        if (!items.length) { $('#cmList').innerHTML = '<div class="comment-status">还没有评论。</div>'; return; }
+        $('#cmList').innerHTML = items.map(function (c) {
+          var post = state.posts.find(function (p) { return postSlug(p) === c.id; });
+          var where = c.id.indexOf('work-') === 0 ? ('作品 ' + c.id.slice(5)) : (post ? post.meta.title : c.id);
+          return '<div class="cm-item" data-id="' + esc(c.id) + '" data-cid="' + esc(c.cid) + '">'
+            + '<div class="c-meta"><b>' + esc(c.name) + '</b><span class="where">' + esc(where) + '</span><time>' + fmtTime(c.time) + '</time>'
+            + '<button class="btn plain sm" data-cmdel style="color:var(--red)">删除</button></div>'
+            + '<div class="c-text">' + esc(c.text) + '</div></div>';
+        }).join('');
+      }).catch(function (err) {
+        if (/401/.test(err && err.message)) {
+          $('#cmList').innerHTML = '<div class="comment-status">需要先设置评论管理密钥（站点接口的 ADMIN_KEY）。</div>';
+          if (confirm('还没有设置评论管理密钥，现在设置？') && askAdminKey()) loadComments();
+          return;
+        }
+        $('#cmList').innerHTML = '<div class="comment-status">评论加载失败：' + esc(friendlyError(err)) + '</div>';
+      });
+    }
+    $('#cmList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cmdel]');
+      if (!b) return;
+      var item = b.closest('.cm-item');
+      if (!confirm('删除这条评论？')) return;
+      window.BlogComments.remove(item.getAttribute('data-id'), item.getAttribute('data-cid')).then(loadComments)
+        .catch(function () { toast('删除失败，请检查评论管理密钥', 'error'); });
+    });
 
     /* ================= 列表 ================= */
     function refreshPosts() {

@@ -100,3 +100,11 @@ git push
 关于统计数据：GitHub Pages 没有数据库，默认情况下阅读、点赞、分享保存在访客自己的浏览器里（`shared.js` 中 `stats.provider: 'local'`），开箱即用但不是全站汇总。如果需要真实的全站数据，把 `extras/stats-worker.js` 部署成一个小服务（文件内有步骤和接口约定），然后把 `stats.provider` 改成 `'custom'` 并填上 `stats.endpoint`。
 
 Token 只保存在浏览器里，不会写进仓库；不勾选「保持登录」时关闭标签页即失效。
+
+## 评论与联系
+
+- 每篇文章和每个作品页底部都可以显示评论区，访客可匿名留言。评论必须存在服务端，所以默认关闭；开启方式二选一（在 `shared.js` 的 `comments` 里配置）：
+  - `provider: 'custom'`：使用 `extras/stats-worker.js` 这个服务（和统计共用一个地址），支持匿名评论、蜜罐反垃圾和每 IP 每分钟 5 条的限流。删除评论需要在后台「评论管理」里填入服务端设置的 `ADMIN_KEY`。
+  - `provider: 'giscus'`：基于 GitHub Discussions，不需要自己部署，但评论者要登录 GitHub。先在仓库 Settings 里开启 Discussions，再到 https://giscus.app 生成 `repoId` 和 `categoryId` 填入配置。
+- 作品页的「交流这个项目」、文章列表的「订阅更新」、文章页的「与我讨论」点击后会在按钮下方弹出微信和微信公众号二维码，图片在 `content/images/wechat-qr.png` 与 `content/images/wechat-mp-qr.jpg`。
+- 页脚「联系」栏显示同样两张二维码；页面「有想法？」部分的邮箱按钮在 `templates/index.html` 中修改。
