@@ -6,12 +6,15 @@
 
 ```
 content/posts/    文章，一篇一个 .md
-content/images/   文章里引用的图片，写 /images/xxx.png
-templates/        页面模板（不要直接改 dist/）
+content/images/   文章里引用的图片，正文里写 images/xxx.png
+templates/        页面模板：index.html 前台、admin.html 后台、shared.js 公共配置（不要直接改 dist/）
 build.py          构建脚本
+extras/           全站统计接口的参考实现（可选，不会被部署）
 CNAME             自定义域名（从 CNAME.example 复制后改成你的域名）
 .github/          推送到 GitHub 后自动发布
 ```
+
+发布后有三个入口：`/` 是前台，`/admin.html` 是管理后台，`shared.js` 是前后台共用的配置文件。
 
 ## 写文章
 
@@ -74,3 +77,25 @@ git push
 推送后 GitHub Actions 会自动构建并发布，通常一两分钟生效，可以在仓库的 Actions 页面看进度。
 
 如果暂时没有自己的域名，网站会先通过 `https://<用户名>.github.io/<仓库名>/` 访问。
+
+## 管理后台
+
+后台地址是 `https://<用户名>.github.io/<仓库名>/admin.html`，不需要服务器：登录靠 GitHub Token，文章直接以 Markdown 提交到仓库，每次保存都会触发一次自动构建。
+
+第一次使用：
+
+1. GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token。
+2. Repository access 选 **Only select repositories**，只勾选本站仓库。
+3. Permissions：**Contents** 设为 Read and write，**Actions** 设为 Read and write（用于显示构建状态和一键重跑部署）。
+4. 打开 `admin.html`，粘贴 Token 登录。只有 `shared.js` 里 `adminLogin` 指定的 GitHub 账号可以进入。
+
+后台能做的事：
+
+- **写新文章 / 编辑已有文章**：所见即所得编辑器，支持标题、加粗、列表、引用、代码、表格，粘贴或拖入图片会自动上传到 `content/images/`。
+- **保存草稿或发布**：草稿不会出现在网站上；发布后 1–2 分钟生效，页面顶部会显示构建状态。
+- **查看文章列表**：标题、分类、日期、状态，以及每篇文章的阅读、点赞、分享次数，点击数字可以修正。
+- **重新部署**：GitHub 偶发会出现构建成功但发布步骤失败的情况，页面顶部会提示「构建失败，点击重跑」，也可以随时点「重新部署」重新触发。Token 没有 Actions 写入权限时会自动改为打开 GitHub Actions 页面，手动点 Re-run all jobs 即可。
+
+关于统计数据：GitHub Pages 没有数据库，默认情况下阅读、点赞、分享保存在访客自己的浏览器里（`shared.js` 中 `stats.provider: 'local'`），开箱即用但不是全站汇总。如果需要真实的全站数据，把 `extras/stats-worker.js` 部署成一个小服务（文件内有步骤和接口约定），然后把 `stats.provider` 改成 `'custom'` 并填上 `stats.endpoint`。
+
+Token 只保存在浏览器里，不会写进仓库；不勾选「保持登录」时关闭标签页即失效。

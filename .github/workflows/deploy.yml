@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -28,5 +29,21 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # GitHub 偶发问题：artifact 刚上传完，deploy-pages 的查询接口还看不到它，导致部署报
+      # "No artifacts named github-pages were found"。先轮询直到 artifact 可见再部署。
+      - name: Wait for pages artifact to be visible
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              | grep -q '"name": *"github-pages"'; then
+              echo "artifact is visible"
+              exit 0
+            fi
+            echo "waiting for artifact... ($i)"
+            sleep 5
+          done
+          echo "artifact still not visible, trying to deploy anyway"
       - id: deployment
         uses: actions/deploy-pages@v4

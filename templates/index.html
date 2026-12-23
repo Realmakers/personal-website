@@ -532,6 +532,42 @@
       .hero .eyebrow, .hero h1, .hero .subhead, .hero .desc, .hero-actions { animation: none; }
       .fade { opacity: 1; transform: none; transition: none; }
     }
+
+    /* 文章统计与互动（阅读 / 点赞 / 分享） */
+    .article-hero time .pv { color: var(--ink); font-weight: 500; }
+    .post-card time .pv { margin-left: 6px; color: var(--ink); }
+    .post-card time .pv::before { content: "· "; color: var(--gray); }
+    .article-actions { display: flex; align-items: center; gap: 12px; margin: 40px 0 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+    .act-wrap { position: relative; }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
+      border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 15px;
+      cursor: pointer; transition: all .2s ease; -webkit-tap-highlight-color: transparent;
+    }
+    .act-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .act-btn.liked { background: #ff2d55; border-color: #ff2d55; color: #fff; }
+    .act-btn .ico { font-size: 18px; line-height: 1; }
+    .act-btn .num { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.2em; text-align: center; }
+    .share-pop {
+      position: absolute; bottom: calc(100% + 10px); left: 0; min-width: 170px; padding: 8px;
+      background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.14);
+      display: flex; flex-direction: column; gap: 2px; z-index: 30;
+    }
+    .share-pop a, .share-pop button {
+      display: block; width: 100%; padding: 9px 14px; border: 0; border-radius: 9px; background: none;
+      color: var(--ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer;
+    }
+    .share-pop a:hover, .share-pop button:hover { background: var(--bg-alt); }
+    .copy-tip {
+      position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%);
+      background: rgba(29,29,31,.92); color: #fff; font-size: 13px; padding: 7px 12px; border-radius: 999px;
+      white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s;
+    }
+    .copy-tip.show { opacity: 1; }
+    @media (max-width: 640px) {
+      .article-actions { gap: 8px; }
+      .act-btn { padding: 9px 14px; font-size: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -772,11 +808,13 @@
         <span class="links">
           <a href="#/" data-nav>隐私政策</a>
           <a href="#/" data-nav>网站地图</a>
+          <a href="admin.html">管理后台</a>
         </span>
       </div>
     </div>
   </footer>
 
+  <script src="shared.js"></script>
   <script>
   /* ================= 数据层 ================= */
   var WORKS = {
@@ -945,7 +983,7 @@
     POSTS.forEach(function(p) {
       html += '<a class="post-card" href="#/post/' + p.id + '">';
       html += '<div class="post-cover ' + p.cover + '" aria-hidden="true"></div>';
-      html += '<div class="post-card-body"><time>' + p.date + ' · ' + p.read + '</time>';
+      html += '<div class="post-card-body"><time>' + p.date + ' · ' + p.read + '<span class="pv" data-pv="' + esc(p.id) + '">0</span> 次浏览</time>';
       html += '<h3>' + esc(p.title) + '</h3><p>' + esc(p.sub) + '</p>';
       html += '<span class="cat">' + esc(p.cat) + ' ›</span></div></a>';
     });
@@ -964,7 +1002,7 @@
     html += '<span class="cat">' + esc(p.cat) + '</span>';
     html += '<h1>' + esc(p.title) + '</h1>';
     html += '<p class="desc">' + esc(p.sub) + '</p>';
-    html += '<time>' + p.date + ' · 阅读 ' + p.read + '</time>';
+    html += '<time>' + p.date + ' · 阅读 ' + p.read + ' · <span class="pv" data-pv="' + esc(p.id) + '">0</span> 次浏览</time>';
     html += '</div></header>';
     html += '<div class="wrap fade"><div class="article-cover ' + p.cover + '" aria-hidden="true"></div></div>';
     html += '<div class="wrap"><article class="article-body fade">';
@@ -974,6 +1012,17 @@
       else if (block[0] === 'quote') html += '<blockquote>' + esc(block[1]) + '</blockquote>';
       else if (block[0] === 'html') html += block[1];
     });
+    var shareUrl = encodeURIComponent(location.href);
+    var shareTitle = encodeURIComponent(p.title + ' · 王宇涵');
+    html += '<div class="article-actions fade" id="articleActions" data-id="' + esc(p.id) + '">';
+    html += '<button class="act-btn" type="button" data-act="like"><span class="ico">♥</span><span class="label">点赞</span><span class="num">0</span></button>';
+    html += '<div class="act-wrap"><button class="act-btn" type="button" data-act="share"><span class="ico">↗</span><span class="label">分享</span><span class="num">0</span></button>';
+    html += '<div class="share-pop" hidden>';
+    html += '<a href="https://service.weibo.com/share/share.php?url=' + shareUrl + '&title=' + shareTitle + '" target="_blank" rel="noopener" data-share="weibo">分享到微博</a>';
+    html += '<a href="https://twitter.com/intent/tweet?url=' + shareUrl + '&text=' + shareTitle + '" target="_blank" rel="noopener" data-share="x">分享到 X</a>';
+    html += '<button type="button" data-share="copy">复制链接</button>';
+    html += '</div><span class="copy-tip">链接已复制</span></div>';
+    html += '</div>';
     html += '<div class="author-card"><div class="avatar">王</div><div><b>王宇涵</b><span>数据研发工程师 · 专注电商广告数据与 AI 应用</span></div></div>';
     html += '</article></div>';
     html += '<section class="related"><div class="wrap-wide"><h2>继续阅读。</h2><div class="related-grid">';
@@ -982,6 +1031,82 @@
     });
     html += '</div></div></section>';
     return html;
+  }
+
+  /* ================= 文章互动与统计 ================= */
+  /* 把所有 [data-pv] 占位填上浏览量（文章页头部、文章列表卡片） */
+  function fillPageViews() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-pv]'));
+    if (!els.length || !window.BlogStats) return;
+    var ids = [];
+    els.forEach(function(el) {
+      var id = el.getAttribute('data-pv');
+      if (ids.indexOf(id) === -1) ids.push(id);
+    });
+    window.BlogStats.getMany(ids).then(function(map) {
+      els.forEach(function(el) {
+        var s = map[el.getAttribute('data-pv')];
+        if (s) el.textContent = s.views;
+      });
+    });
+  }
+
+  function initArticleActions(id) {
+    if (!window.BlogStats) return;
+    var root = document.getElementById('articleActions');
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '1';
+    var likeBtn = root.querySelector('[data-act="like"]');
+    var shareBtn = root.querySelector('[data-act="share"]');
+    var pop = root.querySelector('.share-pop');
+    var tip = root.querySelector('.copy-tip');
+    var liked = window.BlogStats.hasLiked(id);
+
+    function paintLike(on) {
+      likeBtn.classList.toggle('liked', on);
+      likeBtn.querySelector('.label').textContent = on ? '已赞' : '点赞';
+    }
+    function fill(s) {
+      if (!s) return;
+      likeBtn.querySelector('.num').textContent = s.likes;
+      shareBtn.querySelector('.num').textContent = s.shares;
+    }
+    paintLike(liked);
+    window.BlogStats.getMany([id]).then(function(map) { fill(map[id]); });
+    /* 每次会话只计一次浏览 */
+    if (window.BlogStats.markViewed(id)) {
+      window.BlogStats.incr(id, 'views').then(function(s) {
+        if (s) Array.prototype.slice.call(document.querySelectorAll('[data-pv="' + id + '"]')).forEach(function(el) { el.textContent = s.views; });
+      });
+    }
+    likeBtn.addEventListener('click', function() {
+      liked = !liked;
+      paintLike(liked);
+      window.BlogStats.setLiked(id, liked);
+      window.BlogStats.incr(id, 'likes', liked ? 1 : -1).then(fill);
+    });
+    shareBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      pop.hidden = !pop.hidden;
+    });
+    pop.addEventListener('click', function(e) {
+      var target = e.target.closest('[data-share]');
+      if (!target) return;
+      if (target.getAttribute('data-share') === 'copy') {
+        e.preventDefault();
+        var done = function() {
+          tip.classList.add('show');
+          setTimeout(function() { tip.classList.remove('show'); }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(done, done);
+        else done();
+      }
+      window.BlogStats.incr(id, 'shares').then(fill);
+      pop.hidden = true;
+    });
+    document.addEventListener('click', function(e) {
+      if (!root.contains(e.target)) pop.hidden = true;
+    });
   }
 
   function render404() {
@@ -1038,6 +1163,9 @@
     window.scrollTo(0, 0);
     initFades();
     initSpy();
+    fillPageViews();
+    var actions = document.getElementById('articleActions');
+    if (actions) initArticleActions(actions.getAttribute('data-id'));
   }
 
   /* 项目详情页滚动锚点高亮（Scrollspy） */
@@ -1109,6 +1237,7 @@
   });
 
   document.getElementById('year').textContent = new Date().getFullYear();
+  fillPageViews();
   applyRoute(location.hash);
   </script>
 </body>

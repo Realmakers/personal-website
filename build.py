@@ -28,6 +28,8 @@ TEMPLATE = ROOT / "templates" / "index.html"
 POSTS_DIR = ROOT / "content" / "posts"
 IMAGES_DIR = ROOT / "content" / "images"
 DIST = ROOT / "dist"
+# 除首页外，原样复制到 dist/ 的后台与公共文件
+STATIC_PAGES = ["admin.html", "shared.js"]
 
 LATEST_COUNT = 4
 COVERS = ["pc-1", "pc-2", "pc-3", "pc-4", "pc-5", "pc-6"]
@@ -111,13 +113,17 @@ def build() -> None:
 
     DIST.mkdir(exist_ok=True)
     (DIST / "index.html").write_text(page, encoding="utf-8")
+    for name in STATIC_PAGES:
+        src = ROOT / "templates" / name
+        if src.is_file():
+            (DIST / name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     if IMAGES_DIR.is_dir():
         shutil.copytree(IMAGES_DIR, DIST / "images", dirs_exist_ok=True)
     cname = ROOT / "CNAME"
     if cname.is_file():
         shutil.copy(cname, DIST / "CNAME")
 
-    print(f"已生成 dist/index.html：{len(posts)} 篇文章")
+    print(f"已生成 dist/index.html（含后台 admin.html）：{len(posts)} 篇文章")
     for post in posts:
         print(f"  {post['date']}  {post['title']}")
     for slug in drafts:
